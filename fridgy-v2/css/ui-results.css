@@ -1,1 +1,84 @@
-/* Fridgy v2 - S2 results screen styles. Implemented by UI-004. */
+/* Fridgy v2 - S2 results screen styles. Implemented by UI-004.
+   Rows and the state line are real buttons for keyboard and 44x44 px touch
+   targets; text stays at 14px or larger, never a percentage score. */
+.results-header {
+  margin-bottom: var(--space-4);
+}
+
+/* The state line doubles as the way into Preferences, so it is a button
+   that reads as underlined text rather than a pill. */
+.results-subtitle {
+  display: inline-flex;
+  padding: var(--space-1) 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink-muted);
+  font-size: var(--font-size-small);
+  text-decoration: underline;
+  text-align: left;
+}
+
+.results-subtitle:hover {
+  color: var(--color-ink);
+}
+
+.results-notice,
+.results-empty {
+  margin: var(--space-3) 0;
+  font-size: var(--font-size-base);
+  color: var(--color-ink);
+}
+
+.results-notice {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--color-warn-bg);
+  color: var(--color-warn-text);
+}
+
+.recipe-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+}
+
+/* A whole row is one button: name on the first line, minutes and "have X of
+   Y" on the second. It keeps the card look but opts out of the pill shape
+   shared buttons get in js/app.js. */
+.results-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  padding: var(--space-4);
+  border: var(--border-width-card) solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  color: var(--color-ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.results-row:hover {
+  border-color: var(--color-border-input);
+}
+
+.results-name {
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-h3);
+  line-height: var(--line-height-heading);
+}
+
+.results-meta {
+  margin-top: var(--space-1);
+  font-size: var(--font-size-small);
+  color: var(--color-ink-muted);
+}
+
+.results-change-filters,
+.results-back {
+  margin-top: var(--space-2);
+}
