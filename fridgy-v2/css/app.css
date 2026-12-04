@@ -293,3 +293,87 @@ h3 {
 }
 #app .results-name { text-align: left; }
 #app .onboarding-chip { border-radius: var(--radius-pill); }
+
+/* ==========================================================================
+   S1 photo-first layout and the polish pass (mobile-app-ui-design skill).
+   One primary action (the bottom CTA); the photo control is a large secondary
+   hero, typing is a compact fallback row.
+   ========================================================================== */
+.fridge-lead {
+  margin: calc(var(--space-2) * -1) 0 var(--space-5);
+  color: var(--color-ink-muted);
+}
+
+/* Hero photo control: a big, friendly drop zone, still a secondary button. */
+#app .fridge-photo {
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 160px;
+  margin: 0;
+  padding: var(--space-5);
+  border: 2px dashed var(--tint-accent-border);
+  border-radius: var(--radius-card-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-soft);
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-h3);
+  text-align: center;
+  transition: box-shadow var(--motion-transition), transform var(--motion-transition);
+}
+#app .fridge-photo::before {
+  content: "";
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-pill);
+  background: var(--tint-accent-5) center / 28px 28px no-repeat
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236c4cff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h3l1.5-2h7L17 8h3v11H4z'/%3E%3Ccircle cx='12' cy='13.5' r='3.5'/%3E%3C/svg%3E");
+}
+#app .fridge-photo:hover { box-shadow: var(--shadow-lift); transform: translateY(-2px); }
+#app .fridge-photo:active { transform: translateY(0); }
+
+.fridge-sim,
+.fridge-device { margin-top: var(--space-2); text-align: center; }
+.fridge-sim { margin-top: var(--space-3); }
+
+/* Recognized list: the decision area. */
+.photo-chip-list { margin-top: var(--space-5); }
+
+/* Typing is the fallback: one compact row under a quiet label. */
+.fridge-label {
+  margin: var(--space-6) 0 var(--space-2);
+  color: var(--color-ink-muted);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-h3);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+/* Field and Add share one row without a wrapper element (the screen keeps them
+   as direct children). */
+#app .fridge-input { display: inline-block; width: calc(100% - 88px); vertical-align: top; }
+#app .fridge-add { margin: 0 0 0 var(--space-2); width: 80px; min-height: 48px; padding: 0; vertical-align: top; }
+.chip-list { margin-top: var(--space-4); }
+
+/* The main action sits in the thumb zone on a soft fade, so chips scroll under it. */
+.fridge-start {
+  bottom: var(--space-3);
+  min-height: 56px;
+  font-size: var(--font-size-h3);
+  box-shadow: 0 -16px 16px 8px var(--color-bg), var(--shadow-cta);
+}
+.fridge-hint { text-align: center; }
+
+/* Results: card affordance. */
+#app .results-row { position: relative; padding-right: var(--space-6); }
+#app .results-row::after {
+  content: "\203A" / "";
+  position: absolute;
+  right: var(--space-4);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-ink-muted);
+  font-size: var(--font-size-h2);
+}
+
+/* Onboarding header mark. */
+.onboarding-promise::before { content: "\1F9CA" / ""; display: block; margin-bottom: var(--space-2); font-size: 40px; }
