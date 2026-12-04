@@ -47,7 +47,7 @@ FridgyUI.s1 = (function () {
   }
 
   // A recognized photo item. `source` is "photo-sim" so it survives a reload
-  // through the store (UI-007, criterion 4); `kept` is the per-Acceptance
+  // through the store (UI-007, criterion 3); `kept` is the per-Acceptance
   // toggle this screen owns, not persisted.
   function photoItem(name) {
     return { name: name, source: 'photo-sim', kept: true };
@@ -113,6 +113,12 @@ FridgyUI.s1 = (function () {
     simNotice.className = 'fridge-sim';
     simNotice.textContent = 'Simulated recognition for the demo';
 
+    // UI-007: the photo never leaves the device. Only an orientation sample id
+    // is described; image bytes, file name and size are never read or stored.
+    var deviceNotice = document.createElement('p');
+    deviceNotice.className = 'fridge-device';
+    deviceNotice.textContent = 'Photo stays on your device';
+
     var photoList = document.createElement('ul');
     photoList.className = 'photo-chip-list';
     photoList.setAttribute('aria-label', 'Recognized ingredients');
@@ -141,6 +147,7 @@ FridgyUI.s1 = (function () {
     ctx.root.appendChild(photoButton);
     ctx.root.appendChild(photoInput);
     ctx.root.appendChild(simNotice);
+    ctx.root.appendChild(deviceNotice);
     ctx.root.appendChild(photoList);
     var statusNotice = notice(ctx, ctx.statusNotice);
     if (statusNotice) ctx.root.appendChild(statusNotice);
