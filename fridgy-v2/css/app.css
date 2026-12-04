@@ -366,17 +366,18 @@ h3 {
 /* Results: card affordance. */
 #app .results-row { position: relative; padding-right: var(--space-6); }
 #app .results-row::after {
-  content: "\203A" / "";
+  content: "";
   position: absolute;
   right: var(--space-4);
   top: 50%;
+  width: 20px;
+  height: 20px;
   transform: translateY(-50%);
-  color: var(--color-ink-muted);
-  font-size: var(--font-size-h2);
+  background: center / 20px 20px no-repeat
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314281d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E");
 }
 
 /* Onboarding header mark. */
-.onboarding-promise::before { content: "\1F9CA" / ""; display: block; margin-bottom: var(--space-2); font-size: 40px; }
 
 /* ==========================================================================
    Theme "market stall" (mobile-app-ui-design skill, 2026-12-05).
@@ -400,7 +401,7 @@ body { background: linear-gradient(180deg, #ffeccb 0, var(--color-cream) 360px);
 #app { padding-top: 0; }
 .screen-title {
   margin: 0 calc(var(--space-4) * -1) var(--space-5);
-  padding: 56px var(--space-4) var(--space-5);
+  padding: 44px var(--space-4) var(--space-5);
   background: var(--color-forest);
   color: var(--color-cream);
   border-radius: 0 0 28px 28px;
@@ -409,16 +410,6 @@ body { background: linear-gradient(180deg, #ffeccb 0, var(--color-cream) 360px);
   font-weight: 700;
   line-height: 1.08;
   letter-spacing: -.02em;
-}
-.screen-title::before {
-  content: "FRIDGY" / "";
-  display: block;
-  margin-bottom: var(--space-3);
-  color: var(--color-butter);
-  font-family: var(--font-family);
-  font-size: var(--font-size-small);
-  font-weight: 700;
-  letter-spacing: .16em;
 }
 .screen-title:has(+ .fridge-lead) { margin-bottom: 0; border-radius: 0; padding-bottom: var(--space-2); }
 .fridge-lead {
@@ -435,10 +426,8 @@ body { background: linear-gradient(180deg, #ffeccb 0, var(--color-cream) 360px);
   gap: var(--space-3);
   border: 2px dashed rgba(20, 40, 29, .28);
   background: linear-gradient(145deg, #ffffff 0%, #fff0d2 100%);
-  font-family: var(--font-display);
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 700;
-  letter-spacing: -.01em;
 }
 #app .fridge-photo::before {
   width: 56px;
@@ -481,12 +470,7 @@ body { background: linear-gradient(180deg, #ffeccb 0, var(--color-cream) 360px);
   padding-right: var(--space-6);
   border: 0;
   background: var(--color-surface);
-  animation: rise 360ms cubic-bezier(.2, .7, .2, 1) both;
 }
-.recipe-list > :nth-child(2) { animation-delay: 45ms; } .recipe-list > :nth-child(3) { animation-delay: 90ms; }
-.recipe-list > :nth-child(4) { animation-delay: 135ms; } .recipe-list > :nth-child(5) { animation-delay: 180ms; }
-.recipe-list > :nth-child(6) { animation-delay: 225ms; } .recipe-list > :nth-child(7) { animation-delay: 270ms; }
-.recipe-list > :nth-child(n+8) { animation-delay: 315ms; }
 #app .results-art {
   grid-row: 1 / span 3;
   display: flex;
@@ -500,17 +484,16 @@ body { background: linear-gradient(180deg, #ffeccb 0, var(--color-cream) 360px);
 }
 .results-art.tone-0 { background: #ffe3a3; } .results-art.tone-1 { background: #cfeed8; }
 .results-art.tone-2 { background: #ffd2c4; } .results-art.tone-3 { background: #d6e6ff; }
-#app .results-name { grid-column: 2; font-family: var(--font-display); font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
+#app .results-name { grid-column: 2; font-size: var(--font-size-h3); font-weight: 700; line-height: 1.25; }
 #app .results-meta { grid-column: 2; margin-top: var(--space-1); }
 .results-dots { grid-column: 2; display: flex; gap: 6px; margin-top: var(--space-2); }
 .results-dots .dot { width: 10px; height: 10px; border-radius: 50%; background: transparent; border: 2px solid #d9c9a8; }
 .results-dots .dot.is-have { background: var(--color-accent); border-color: var(--color-accent); }
-#app .results-row::after { color: var(--color-forest); }
 
 /* Onboarding: the promise as a forest band, selected choices in forest (tomato stays for the main action). */
 .onboarding-promise {
   margin: 0 calc(var(--space-4) * -1) var(--space-4);
-  padding: 56px var(--space-4) var(--space-5);
+  padding: 44px var(--space-4) var(--space-5);
   background: var(--color-forest);
   color: var(--color-cream);
   border-radius: 0 0 28px 28px;
@@ -520,14 +503,12 @@ body { background: linear-gradient(180deg, #ffeccb 0, var(--color-cream) 360px);
   line-height: 1.1;
   letter-spacing: -.02em;
 }
-.onboarding-promise::before { color: var(--color-butter); content: "FRIDGY" / ""; font-family: var(--font-family); font-size: var(--font-size-small); letter-spacing: .16em; }
 .onboarding-question { font-family: var(--font-display); font-size: 26px; font-weight: 700; }
 #app .onboarding-chip { min-height: 52px; padding: var(--space-2) var(--space-5); font-size: 17px; }
 .onboarding-chip.is-selected,
 .onboarding-chip[aria-pressed="true"] { border-color: var(--color-forest); background: var(--color-forest); color: var(--color-cream); }
 
-/* Motion on arrival; reduced-motion users get none (global rule above). */
-@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+/* Motion conveys state only: a chip fades in when it is added. Reduced-motion users get none (global rule above). */
 @keyframes pop { from { opacity: 0; } to { opacity: 1; } }
 
 #app :where(button, [role="button"], a[href], input, select, textarea, summary, [tabindex]):focus-visible { outline-color: var(--color-leaf); }
@@ -537,3 +518,12 @@ body { background: linear-gradient(180deg, #ffeccb 0, var(--color-cream) 360px);
 #app .screen-title,
 #app .fridge-lead,
 #app .onboarding-promise { max-width: none; width: calc(100% + 2 * var(--space-4)); }
+
+/* Browser surfaces carry the design too: selection, caret, controls, scrollbar, underlines, numerals. */
+:root { color-scheme: light; accent-color: var(--color-leaf); }
+::selection { background: var(--color-butter); color: var(--color-forest); }
+input, textarea { caret-color: var(--color-leaf); }
+html { scrollbar-color: #c9b995 transparent; }
+#app a, .results-subtitle, .onboarding-skip-all { text-underline-offset: 3px; text-decoration-thickness: 1px; }
+h1, h2, h3, .screen-title, .onboarding-promise, .onboarding-question { text-wrap: balance; }
+.results-meta { font-variant-numeric: tabular-nums; }
