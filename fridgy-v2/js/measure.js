@@ -69,14 +69,19 @@ var FridgyMeasure = (function () {
     return !!entry && typeof entry === 'object' && entry.answer === undefined;
   }
 
-  // Oldest first, one entry per openedAt: the 14-day drop and the 50-entry
+  // An entry the log can count: an object with a finite openedAt.
+  function usable(entry) {
+    return !!entry && typeof entry === 'object' &&
+      typeof entry.openedAt === 'number' && isFinite(entry.openedAt);
+  }
+
+  // Newest first, one entry per openedAt: the 14-day drop and the 50-entry
   // cap both cut the oldest entries off the front.
   function newestFirst(entries) {
     var seen = Object.create(null);
     return entries
       .filter(function (entry) {
-        if (!entry || typeof entry !== 'object') return false;
-        if (typeof entry.openedAt !== 'number' || !isFinite(entry.openedAt)) return false;
+        if (!usable(entry)) return false;
         if (seen[String(entry.openedAt)]) return false;
         seen[String(entry.openedAt)] = true;
         return true;
@@ -105,6 +110,28 @@ var FridgyMeasure = (function () {
   // The log as it should be written: pruned, stale entries resolved.
   function stored() {
     return prune(log().slice(), now());
+  }
+
+  // criterion 3: an application open persists the `unknown` resolutions, so
+  // the log on disk carries the same answers `stored()` already reports.
+  function persist() {
+    var shell = app();
+    if (!shell || !shell.state) return;
+    var before = Array.isArray(shell.state.cookLog) ? shell.state.cookLog.slice() : [];
+    // resolveStale() answers entries in place, so a resolution leaves the
+    // entry open before the prune and answered after it, on the same object.
+    var wasOpen = before.filter(isOpen);
+    var after = prune(before.slice(), now());
+    var changed = after.length !== before.length;
+    for (var i = 0; !changed && i < after.length; i++) {
+      if (after[i] !== before[i]) changed = true;
+    }
+    for (var j = 0; !changed && j < wasOpen.length; j++) {
+      if (!isOpen(wasOpen[j])) changed = true;
+    }
+    if (!changed) return;
+    replace(after);
+    save();
   }
 
   // --- criterion 0: opening S3 appends {recipeId, openedAt} ---------------
@@ -285,6 +312,7 @@ var FridgyMeasure = (function () {
   function attach() {
     var shell = app();
     if (!shell || !shell.root) return;
+    persist();
     var screen = shell.root.dataset.screen;
     if (screen === 's1') {
       var old = find(shell.root, 'cook-prompt');
@@ -314,6 +342,36 @@ var FridgyMeasure = (function () {
     confirmation = null;
   }
 
+  // --- criteria 3 and 4: cooked rate ---------------------------------------
+
+  // The whole log counted as answers, read from the entries as they are:
+  //   opens        every usable entry (the denominator)
+  //   yes / somethingElse / no / unknown   the answer each entry carries
+  //   notYet       still open and younger than 24 h (no answer yet)
+  // An open entry 24 h old or older counts as `unknown`, like resolveStale;
+  // the input is never changed and `now` is only read from the argument.
+  function cookedRate(entries, at) {
+    var time = (typeof at === 'number' && isFinite(at)) ? at : now();
+    var stats = { opens: 0, yes: 0, somethingElse: 0, no: 0, notYet: 0, unknown: 0 };
+    var list = Array.isArray(entries) ? entries : [];
+    for (var i = 0; i < list.length; i++) {
+      var entry = list[i];
+      if (!usable(entry)) continue;
+      stats.opens += 1;
+      if (entry.answer === 'yes' || entry.answer === 'somethingElse') {
+        stats[entry.answer] += 1;
+      } else if (entry.answer === 'no') {
+        stats.no += 1;
+      } else if (entry.answer === 'unknown' || time - entry.openedAt >= FOLLOW_UP_MS) {
+        stats.unknown += 1;
+      } else {
+        stats.notYet += 1;
+      }
+    }
+    stats.rate = stats.opens ? stats.yes / stats.opens : null;
+    return stats;
+  }
+
   // --- criterion 7: recognition counts, numbers only ----------------------
 
   function recordPhoto(counts) {
@@ -341,8 +399,10 @@ var FridgyMeasure = (function () {
     cooked: cooked,
     pending: pending,
     answer: answer,
+    cookedRate: cookedRate,
     prune: function (entries, at) { return prune(entries || [], at); },
     cookPrompt: cookPrompt,
+    settle: persist,
     attach: attach,
     paintConfirmation: paintConfirmation,
     confirmation: function () { return confirmation; },
@@ -353,11 +413,15 @@ var FridgyMeasure = (function () {
 
 // index.html loads this file last: S1 and S3 were painted before the module
 // existed, so restore the card and the confirmation once it is registered.
+// The cook log is settled on load either way (criterion 3), even on a
+// document that never fires DOMContentLoaded.
 (function () {
   if (typeof document === 'undefined') return;
+  var settle = function () { FridgyMeasure.settle(); };
   var attach = function () { FridgyMeasure.attach(); };
+  settle();
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', attach);
+    document.addEventListener('DOMContentLoaded', function () { settle(); attach(); });
   } else {
     attach();
   }
