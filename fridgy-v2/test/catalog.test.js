@@ -74,3 +74,38 @@ test('criterion 2: diet and avoid values come only from the fixed vocabularies',
     }
   }
 });
+
+const STAPLES = new Set(['salt', 'pepper', 'oil', 'water']);
+const isStapleName = (name) => name.split(/\s+/).every((t) => STAPLES.has(t));
+
+test('criterion 3: salt, pepper, oil and water are staple, each recipe has >= 2 non-staple', () => {
+  for (const r of c.recipes) {
+    for (const ing of r.ingredients) {
+      if (isStapleName(ing.name)) {
+        assert.equal(ing.staple, true, `${r.id}: "${ing.name}" must be staple:true`);
+      }
+      // A plain oil or pepper is a staple; only a named variety such as
+      // sesame oil or bell pepper is a real ingredient.
+      if (/^(olive oil|oil|pepper)$/.test(ing.name)) {
+        assert.equal(ing.staple, true, `${r.id}: "${ing.name}" must be staple:true`);
+      }
+    }
+    const nonStaple = r.ingredients.filter((ing) => !ing.staple).length;
+    assert.ok(nonStaple >= 2, `${r.id}: needs >= 2 non-staple ingredients, got ${nonStaple}`);
+  }
+});
+
+test('criterion 4: no recipe name or ingredient uses Synergy, hype or AI', () => {
+  const banned = /\b(synergy|hype|ai)\b/i;
+  for (const r of c.recipes) {
+    assert.ok(!banned.test(r.name), `${r.id}: name "${r.name}" hits a banned phrase`);
+    for (const ing of r.ingredients) {
+      assert.ok(!banned.test(ing.name), `${r.id}: ingredient "${ing.name}" hits a banned phrase`);
+    }
+  }
+});
+
+test('criterion 5: at least 8 recipes at 15 minutes or less', () => {
+  const quick = c.recipes.filter((r) => r.minutes <= 15).length;
+  assert.ok(quick >= 8, `expected >= 8 recipes at <= 15 min, got ${quick}`);
+});

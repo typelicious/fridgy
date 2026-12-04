@@ -38,7 +38,7 @@
       diet: ['vegetarian'],
       avoid: ['eggs', 'dairy'],
       ingredients: [
-        s('eggs'), s('cheese'), s('tomato'), s('onion'), s('spinach'),
+        s('eggs'), s('cheddar cheese'), s('tomato'), s('onion'), s('spinach'),
         st('butter'), st('salt'), st('black pepper'), st('olive oil'),
       ],
       steps: [
@@ -317,7 +317,7 @@
       diet: ['vegetarian'],
       avoid: ['eggs', 'dairy', 'gluten'],
       ingredients: [
-        s('eggs'), s('cheese'), s('chives'), s('bread'),
+        s('eggs'), s('cheddar cheese'), s('chives'), s('bread'),
         st('butter'), st('salt'), st('black pepper'),
       ],
       steps: [
@@ -351,9 +351,9 @@
       diet: ['pescatarian'],
       avoid: ['gluten'],
       ingredients: [
-        s('pasta'), s('tuna'), s('tomato'), s('olive oil'), s('garlic'),
+        s('pasta'), s('tuna'), s('tomato'), s('garlic'),
         s('chili flakes'), s('parsley'),
-        st('salt'), st('black pepper'),
+        st('olive oil'), st('salt'), st('black pepper'),
       ],
       steps: [
         'Cook the pasta.',
@@ -402,7 +402,7 @@
       diet: ['vegetarian'],
       avoid: ['eggs', 'dairy'],
       ingredients: [
-        s('eggs'), s('bell pepper'), s('mushrooms'), s('onion'), s('cheese'),
+        s('eggs'), s('bell pepper'), s('mushrooms'), s('onion'), s('cheddar cheese'),
         st('butter'), st('salt'), st('black pepper'),
       ],
       steps: [
