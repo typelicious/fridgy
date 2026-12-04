@@ -33,6 +33,11 @@ var FridgyApp = (function () {
     return copy;
   }
 
+  function requestedScreen() {
+    var name = new URLSearchParams(window.location.search).get('screen');
+    return SCREENS.indexOf(name) === -1 ? 's1' : name;
+  }
+
   // Single entry into the shared store. Until DATA-003 lands js/store.js the
   // shell keeps its state in memory and reports store.status = 'memory'.
   function openStore() {
@@ -41,8 +46,9 @@ var FridgyApp = (function () {
     // 'readonly'; only 'ok' may be written back.
     var writable = !!store && store.status === 'ok';
     var state = store ? store.load() : MEMORY_STATE;
+    if (!state || typeof state !== 'object') state = {};
     return {
-      state: state && typeof state === 'object' ? state : {},
+      state: state,
       status: store ? store.status : 'memory',
       save: function () {
         return writable ? store.save(persisted(state)) : null;
@@ -53,9 +59,8 @@ var FridgyApp = (function () {
     };
   }
 
-  function requestedScreen() {
-    var name = new URLSearchParams(window.location.search).get('screen');
-    return SCREENS.indexOf(name) === -1 ? 's1' : name;
+  function onboardingDone(state) {
+    return !!(state && state.prefs && state.prefs.onboardingDone === true);
   }
 
   // A screen module registers itself as FridgyUI[name](ctx) and renders into
@@ -81,8 +86,13 @@ var FridgyApp = (function () {
       reset: store.reset
     };
 
+    // S0a/S0b never show once onboarding is done, even for an explicit
+    // ?screen= or a late Skip/Next: the record decides, not the URL.
     ctx.navigate = function (name) {
       if (SCREENS.indexOf(name) === -1) return;
+      if ((name === 's0a' || name === 's0b') && onboardingDone(ctx.state)) {
+        name = 's1';
+      }
       render(root, ctx, name);
     };
 
