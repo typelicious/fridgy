@@ -4,8 +4,7 @@
 // The module under test is js/ui-fridge.js loaded through the real shell
 // (js/app.js) together with js/store.js, js/recognize.js and js/match.js into
 // a node:vm context with a minimal DOM and a test-double localStorage.
-// Criterion 6 (measure.js hand-off) belongs to a later criterion unit and is
-// not asserted here.
+// Criterion 6 (measure.js hand-off) is asserted in ui-photo-measure.test.js.
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
