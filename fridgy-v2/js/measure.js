@@ -54,9 +54,23 @@ var FridgyMeasure = (function () {
     if (shell && shell.state) shell.state.cookLog = entries;
   }
 
+  // MEAS-002: every write goes through the shell, which routes it to
+  // store.save. A failed write (memory or readonly store) leaves the on-screen
+  // stats claiming data it does not have, so the open stats view is repainted.
   function save() {
     var shell = app();
-    if (shell && typeof shell.save === 'function') shell.save();
+    if (!shell || typeof shell.save !== 'function') return undefined;
+    var written = shell.save();
+    repaintStats();
+    return written;
+  }
+
+  function repaintStats() {
+    var shell = app();
+    if (shell && shell.root && shell.root.dataset.screen === 'stats' &&
+        typeof shell.navigate === 'function') {
+      shell.navigate('stats');
+    }
   }
 
   // A recipe arrives as a catalog recipe ({id, name}) or as the rank result
@@ -391,6 +405,223 @@ var FridgyMeasure = (function () {
     return next;
   }
 
+  // --- MEAS-002: stats summary and data deletion --------------------------
+
+  var SUMMARY_VERSION = 1;
+  var APP_VERSION = '2.0.0';
+  var WINDOW_DAYS = MAX_AGE_MS / (24 * 60 * 60 * 1000);
+  // Data contract, summaryVersion 1: these fields always, nothing else. The
+  // optional fields ride along only when the data exists so an older reader
+  // of the same version keeps parsing the text.
+  var SUMMARY_BASE = ['summaryVersion', 'appVersion', 'opens', 'yes', 'somethingElse',
+    'no', 'notYet', 'unknown', 'windowDays'];
+  var SUMMARY_OPTIONAL = ['opensWithTimeFilter', 'recognitionShown',
+    'recognitionRemoved', 'recognitionManualAdded'];
+  var PRIVACY_LINE = 'Everything stays on this device unless you copy it.';
+  var CONFIRM_TEXT_STATS = 'Delete everything on this device?';
+
+  function count(value) {
+    return (typeof value === 'number' && isFinite(value) && value >= 0) ? value : 0;
+  }
+
+  // The aggregate the stats view shows and copies: the cookedRate buckets over
+  // the stored log, plus the number of opens under a time filter and the
+  // recognition totals. Numbers only - no recipe id, ingredient, preference
+  // or timestamp.
+  function summary(at) {
+    var time = (typeof at === 'number' && isFinite(at)) ? at : now();
+    var shell = app();
+    var entries = [];
+    if (shell && shell.state) {
+      entries = Array.isArray(shell.state.cookLog) ? shell.state.cookLog : [];
+      if (!Array.isArray(shell.state.cookLog)) shell.state.cookLog = entries;
+    }
+    var rate = cookedRate(entries, time);
+    var out = {
+      summaryVersion: SUMMARY_VERSION,
+      appVersion: APP_VERSION,
+      opens: rate.opens,
+      yes: rate.yes,
+      somethingElse: rate.somethingElse,
+      no: rate.no,
+      notYet: rate.notYet,
+      unknown: rate.unknown,
+      windowDays: WINDOW_DAYS
+    };
+    var filtered = entries.filter(function (entry) {
+      return usable(entry) && entry.timeFilter === true;
+    }).length;
+    if (filtered > 0) out.opensWithTimeFilter = filtered;
+    var totals = shell && shell.state && shell.state.recognitionStats;
+    if (totals && typeof totals === 'object') {
+      var shown = count(totals.shown);
+      var removed = count(totals.removed);
+      var manualAdded = count(totals.manualAdded);
+      if (shown || removed || manualAdded) {
+        out.recognitionShown = shown;
+        out.recognitionRemoved = removed;
+        out.recognitionManualAdded = manualAdded;
+      }
+    }
+    return out;
+  }
+
+  // The text `Copy my stats` produces: one `key\tvalue` line per field.
+  function summaryText(at) {
+    var data = summary(at);
+    return SUMMARY_BASE.concat(SUMMARY_OPTIONAL).filter(function (key) {
+      return key in data;
+    }).map(function (key) {
+      return key + '\t' + data[key];
+    }).join('\n') + '\n';
+  }
+
+  // Plain-language line for the deleted state, or null.
+  function rateText(rate) {
+    return rate.opens ? (rate.yes + ' of ' + rate.opens + ' opens') : 'No opens yet';
+  }
+
+  // --- DOM: the #stats view -----------------------------------------------
+
+  function fieldRow(label, value) {
+    var row = el('div', 'stats-row');
+    row.appendChild(el('span', 'stats-label', label));
+    row.appendChild(el('span', 'stats-value', String(value)));
+    return row;
+  }
+
+  // Everything shown for the user is written with textContent; the summary
+  // text only leaves the device through the explicit copy action below.
+  function statsView(ctx) {
+    var shell = app();
+    if (!shell || !shell.root) return;
+    ctx.root.textContent = '';
+    ctx.root.classList.remove('hidden');
+    ctx.root.dataset.screen = 'stats';
+
+    var data = summary();
+    var heading = el('h1', 'screen-title', 'Your stats');
+    ctx.root.appendChild(heading);
+
+    var list = el('dl', 'stats-list');
+    list.appendChild(fieldRow('Opens', data.opens));
+    list.appendChild(fieldRow('Cooked', data.yes));
+    list.appendChild(fieldRow('Something else', data.somethingElse));
+    list.appendChild(fieldRow('No', data.no));
+    list.appendChild(fieldRow('Not answered yet', data.notYet));
+    list.appendChild(fieldRow('Unknown', data.unknown));
+    list.appendChild(fieldRow('Cooked rate', rateText(cookedRate(
+      Array.isArray(shell.state.cookLog) ? shell.state.cookLog : [], now()))));
+    ctx.root.appendChild(list);
+
+    var copy = button('Copy my stats', 'btn-primary stats-copy', function () {
+      copyStats(ctx);
+    });
+    ctx.root.appendChild(copy);
+
+    var status = el('p', 'stats-status');
+    status.setAttribute('role', 'status');
+    status.setAttribute('aria-live', 'polite');
+    ctx.root.appendChild(status);
+
+    var confirm = el('div', 'stats-confirm');
+    confirm.hidden = true;
+    confirm.appendChild(el('p', 'stats-confirm-text', CONFIRM_TEXT_STATS));
+    var no = button('Keep my data', 'btn-secondary stats-cancel', function () {
+      confirm.hidden = true;
+      deleteButton.focus();
+    });
+    var yes = button('Delete everything', 'btn-danger stats-reset', function () {
+      deleteAll();
+    });
+    confirm.appendChild(no);
+    confirm.appendChild(yes);
+    ctx.root.appendChild(confirm);
+
+    var deleteButton = button('Delete my data', 'btn-secondary stats-delete', function () {
+      confirm.hidden = false;
+      yes.focus();
+    });
+    ctx.root.appendChild(deleteButton);
+
+    // criterion 4: one plain-language sentence in the app.
+    ctx.root.appendChild(el('p', 'stats-privacy', PRIVACY_LINE));
+
+    if (typeof document !== 'undefined' && document.body) {
+      document.body.classList.add('stats-open');
+    }
+  }
+
+  // `Copy my stats` copies the summary text; only a successful clipboard
+  // write may be reported, and the text is also shown so it can be copied by
+  // hand when the clipboard is unavailable.
+  function copyStats(ctx) {
+    var text = summaryText();
+    var status = find(ctx.root, 'stats-status');
+    var view = el('textarea', 'stats-export');
+    view.readOnly = true;
+    view.value = text;
+    view.setAttribute('aria-label', 'Stats to copy');
+    var old = find(ctx.root, 'stats-export');
+    if (old) {
+      old.value = text;
+    } else {
+      ctx.root.appendChild(view);
+      view.focus();
+      if (typeof view.select === 'function') view.select();
+    }
+    function done(ok) {
+      if (status) {
+        status.textContent = ok ? 'Copied.' : 'Could not copy automatically. Copy the text above.';
+      }
+    }
+    var nav = (typeof navigator !== 'undefined' && navigator) ? navigator : null;
+    if (nav && nav.clipboard && typeof nav.clipboard.writeText === 'function') {
+      try {
+        nav.clipboard.writeText(text).then(function () { done(true); },
+          function () { done(false); });
+      } catch (err) {
+        done(false);
+      }
+    } else {
+      done(false);
+    }
+  }
+
+  // criterion 2: `Delete my data` is confirmed, then it is the sole caller of
+  // store.reset(). The shell's in-memory state is cleared too so the stats
+  // view (and every screen after it) shows zeros; a failed reset re-reads the
+  // record instead of pretending it is gone.
+  function deleteAll() {
+    var shell = app();
+    var store = (typeof FridgyStore === 'object' && FridgyStore) ? FridgyStore : null;
+    if (!shell || !store || typeof store.reset !== 'function') return false;
+    store.reset();
+    if (store.status === 'ok') {
+      var empty = store.empty();
+      shell.state.inventory = empty.inventory;
+      shell.state.prefs = empty.prefs;
+      shell.state.cookLog = empty.cookLog;
+      delete shell.state.recognitionStats;
+      confirmation = null;
+      repaintStats();
+      return true;
+    }
+    var reloaded = typeof store.load === 'function' ? store.load() : null;
+    if (reloaded && typeof reloaded === 'object') {
+      Object.keys(reloaded).forEach(function (key) { shell.state[key] = reloaded[key]; });
+    }
+    repaintStats();
+    return false;
+  }
+
+  // Register the view on the shell's screen registry. index.html loads this
+  // file last, after the shell already routed; the rerender wrapper below
+  // draws the view if this load *is* the `#stats` navigation.
+  if (typeof FridgyUI === 'object' && FridgyUI) {
+    FridgyUI.stats = function (ctx) { statsView(ctx); };
+  }
+
   return {
     maxEntries: MAX_ENTRIES,
     maxAgeMs: MAX_AGE_MS,
@@ -407,8 +638,25 @@ var FridgyMeasure = (function () {
     paintConfirmation: paintConfirmation,
     confirmation: function () { return confirmation; },
     clearConfirmation: clearConfirmation,
-    recordPhoto: recordPhoto
+    recordPhoto: recordPhoto,
+    summaryVersion: SUMMARY_VERSION,
+    privacyLine: PRIVACY_LINE,
+    summary: summary,
+    summaryText: summaryText,
+    deleteAll: deleteAll
   };
+})();
+
+// `#stats` nav hops (`#s3` -> `#stats`) fire no re-render on their own: the
+// shell routes them only once, from the hash it was loaded with. Load last,
+// this file turns each later hop into a stats render.
+(function () {
+  if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
+  window.addEventListener('hashchange', function () {
+    if (window.location.hash !== '#stats') return;
+    var shell = (typeof FridgyApp === 'object' && FridgyApp) ? FridgyApp : null;
+    if (shell && typeof shell.navigate === 'function') shell.navigate('stats');
+  });
 })();
 
 // index.html loads this file last: S1 and S3 were painted before the module
@@ -420,9 +668,19 @@ var FridgyMeasure = (function () {
   var settle = function () { FridgyMeasure.settle(); };
   var attach = function () { FridgyMeasure.attach(); };
   settle();
+  // The shell replaced `#stats` with `#s3` once the module renders; redirect
+  // after routing so a script-less reload never sits on `#s3`.
+  var viaHash = function () {
+    return typeof window !== 'undefined' && window.location.hash === '#stats';
+  };
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { settle(); attach(); });
+    document.addEventListener('DOMContentLoaded', function () {
+      settle();
+      attach();
+      if (viaHash()) FridgyApp.navigate('stats');
+    });
   } else {
     attach();
+    if (viaHash()) FridgyApp.navigate('stats');
   }
 })();

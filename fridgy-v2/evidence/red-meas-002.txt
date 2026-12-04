@@ -1,0 +1,111 @@
+# MEAS-002 red proof @ unit/meas-002 (1038a22), new stats.test.js against the baseline js/app.js + js/measure.js; exit 1
+✖ criterion 0: `#stats` opens the stats view instead of S3 (4.351458ms)
+✖ criterion 0: the stats view shows exactly the cookedRate counts of its fixtures (2.682ms)
+✖ criterion 0: `#stats` keeps working after an S3 visit and the tab survives the view (0.820708ms)
+✖ criterion 1: `Copy my stats` copies exactly the summaryVersion 1 fields (0.828917ms)
+✖ criterion 1: the optional fields appear only when the data exists, summaryVersion stays 1 (0.97475ms)
+✖ criterion 1: a regex over fixture summaries finds no recipe id, ingredient, time or date (2.53175ms)
+✖ criterion 1: the copied text has no identifier, health or photo field (1.112875ms)
+✖ criterion 2: `Delete my data` asks first and deletes nothing before the confirmation (1.493667ms)
+✖ criterion 2: confirming calls store.reset() once and the stats view shows zeros (1.103958ms)
+✖ criterion 2: a failing store.reset() does not claim the data is gone (0.986ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 0
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+
+✖ failing tests:
+
+test at fridgy-v2/test/stats.test.js:293:1
+✖ criterion 0: `#stats` opens the stats view instead of S3 (4.351458ms)
+  AssertionError [ERR_ASSERTION]: the fragment routes to the stats view
+  
+  's3' !== 'stats'
+  
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 's3',
+    expected: 'stats',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at fridgy-v2/test/stats.test.js:301:1
+✖ criterion 0: the stats view shows exactly the cookedRate counts of its fixtures (2.682ms)
+  AssertionError [ERR_ASSERTION]: the view shows the counts (6 entries)
+  + actual - expected
+  
+    {
+  +   no: 0,
+  +   notYet: 0,
+  +   opens: 0,
+  +   somethingElse: 0,
+  +   unknown: 0,
+  +   yes: 0
+  -   no: 1,
+  -   notYet: 1,
+  -   opens: 6,
+  -   somethingElse: 1,
+  -   unknown: 1,
+  -   yes: 2
+    }
+  
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { opens: 0, yes: 0, somethingElse: 0, no: 0, notYet: 0, unknown: 0 },
+    expected: { opens: 6, yes: 2, somethingElse: 1, no: 1, notYet: 1, unknown: 1 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at fridgy-v2/test/stats.test.js:322:1
+✖ criterion 0: `#stats` keeps working after an S3 visit and the tab survives the view (0.820708ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  's3' !== 'stats'
+  
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 's3',
+    expected: 'stats',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at fridgy-v2/test/stats.test.js:339:1
+✖ criterion 1: `Copy my stats` copies exactly the summaryVersion 1 fields (0.828917ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'click')
+
+test at fridgy-v2/test/stats.test.js:365:1
+✖ criterion 1: the optional fields appear only when the data exists, summaryVersion stays 1 (0.97475ms)
+  TypeError [Error]: withStats.measure.summaryText is not a function
+
+test at fridgy-v2/test/stats.test.js:390:1
+✖ criterion 1: a regex over fixture summaries finds no recipe id, ingredient, time or date (2.53175ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'click')
+
+test at fridgy-v2/test/stats.test.js:433:1
+✖ criterion 1: the copied text has no identifier, health or photo field (1.112875ms)
+  TypeError [Error]: env.measure.summary is not a function
+
+test at fridgy-v2/test/stats.test.js:449:1
+✖ criterion 2: `Delete my data` asks first and deletes nothing before the confirmation (1.493667ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'click')
+
+test at fridgy-v2/test/stats.test.js:475:1
+✖ criterion 2: confirming calls store.reset() once and the stats view shows zeros (1.103958ms)
+  AssertionError [ERR_ASSERTION]: the fixture starts with data
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at fridgy-v2/test/stats.test.js:518:1
+✖ criterion 2: a failing store.reset() does not claim the data is gone (0.986ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'click')
