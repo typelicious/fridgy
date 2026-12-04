@@ -12,15 +12,15 @@ var FridgyRecognize = (function () {
   var FIXTURES = {
     'salad-drawer': [
       'eggs', 'spinach', 'cherry tomatoes', 'onion',
-      'cheese', 'lemon', 'olive oil', 'parsley',
+      'carrot', 'lemon', 'olive oil', 'parsley',
     ],
     'fridge-door': [
-      'milk', 'butter', 'yoghurt', 'cheddar',
-      'eggs', 'carrots', 'potatoes', 'lemon',
+      'butter', 'yogurt', 'eggs', 'carrot',
+      'bell pepper', 'lemon', 'olive oil',
     ],
     'pasta-shelf': [
-      'pasta', 'garlic', 'chilli flakes', 'olive oil',
-      'parsley', 'onion', 'spinach', 'eggs', 'cheese',
+      'pasta', 'garlic', 'chili flakes', 'olive oil',
+      'parsley', 'red onion', 'spinach', 'eggs', 'tomato',
     ],
   };
 
