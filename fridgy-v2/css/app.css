@@ -127,19 +127,13 @@ h3 {
 }
 
 /* Every tappable control is at least 44x44 CSS px (design-report 2.3). */
-button,
-[role="button"],
-a[href],
-input,
-select,
-textarea,
-summary,
-[tabindex]:not([tabindex="-1"]) {
+#app :where(button, [role="button"], a[href], input, select, textarea, summary, [tabindex]:not([tabindex="-1"])) {
   min-width: var(--size-touch-min);
   min-height: var(--size-touch-min);
+  box-sizing: border-box;
 }
 
-button {
+#app :where(button) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -163,23 +157,16 @@ button {
   color: var(--color-ink);
 }
 
-button:disabled {
+#app :where(button:disabled) {
   cursor: not-allowed;
   opacity: .55;
 }
 
-a {
+#app :where(a) {
   color: var(--color-accent);
 }
 
-button:focus-visible,
-[role="button"]:focus-visible,
-a:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible,
-summary:focus-visible,
-[tabindex]:focus-visible {
+#app :where(button, [role="button"], a[href], input, select, textarea, summary, [tabindex]):focus-visible {
   outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }
