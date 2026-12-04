@@ -1,8 +1,9 @@
 'use strict';
 
-// UI-004, acceptance criteria 0-2 and 3-5 of lane-ui-004 (indices as in the
-// sequence): the filters-hide-everything message, the storage notice and
-// opening/returning from S3 are asserted here one by one.
+// UI-004, acceptance criteria 0-6 of lane-ui-004 (indices as in the
+// sequence): the filters-hide-everything message, the storage notice,
+// opening/returning from S3 and the optional time segment of the state
+// line are asserted here one by one.
 // The module under test is js/ui-results.js loaded through the real shell
 // (js/app.js) into a node:vm context with a minimal DOM and a test-double
 // localStorage, next to the real store, catalog, matcher and Preferences
@@ -382,6 +383,34 @@ test('criterion 4: a memory or readonly store shows a one-line notice that data 
 
   const ok = boot({ storage: new MemoryStorage({ [STORAGE_KEY]: record({ inventory: FRIDGE }) }) });
   assert.equal(noticeOf(ok.app).length, 0, 'a healthy store shows no notice');
+});
+
+// --- criterion 6: optional time segment (UI-006) sits before " · change" --
+
+test('criterion 6: an optional time segment joins the state line before " · change"', () => {
+  const noFilters = boot({ storage: new MemoryStorage({ [STORAGE_KEY]: record({ inventory: FRIDGE }) }) });
+  noFilters.ctx.root.textContent = '';
+  noFilters.sandbox.FridgyUI.s2(noFilters.ctx, { timeLabel: 'up to 30 min' });
+  assert.equal(stateLineOf(noFilters.app).textContent, 'No filters set \u00b7 up to 30 min \u00b7 change');
+
+  const filtered = boot({
+    storage: new MemoryStorage({
+      [STORAGE_KEY]: record({ inventory: FRIDGE, prefs: { diet: 'vegetarian', avoid: ['nuts'] } }),
+    }),
+  });
+  filtered.ctx.root.textContent = '';
+  filtered.sandbox.FridgyUI.s2(filtered.ctx, { timeLabel: 'up to 30 min' });
+  assert.equal(stateLineOf(filtered.app).textContent, 'Vegetarian \u00b7 no nuts \u00b7 up to 30 min \u00b7 change');
+});
+
+test('criterion 6: without a time segment the state line is unchanged', () => {
+  for (const options of [undefined, {}, { timeLabel: '' }, { timeLabel: null }]) {
+    const env = boot({ storage: new MemoryStorage({ [STORAGE_KEY]: record({ inventory: FRIDGE }) }) });
+    env.ctx.root.textContent = '';
+    env.sandbox.FridgyUI.s2(env.ctx, options);
+    assert.equal(stateLineOf(env.app).textContent, 'No filters set \u00b7 change',
+      `no time segment for ${JSON.stringify(options)}`);
+  }
 });
 
 // --- static checks on the stylesheet ------------------------------------
