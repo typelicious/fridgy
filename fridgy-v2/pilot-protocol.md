@@ -33,7 +33,7 @@ is set.
 
 ## Stated intent is not the Cooked-rate
 
-The question **`Would you cook this tonight?`** records state intent only. It is
+The question **`Would you cook this tonight?`** records stated intent only. It is
 never reported as the Cooked-rate, never mixed into the `unknown` bucket and never
 counted as a cook.
 
@@ -48,6 +48,11 @@ answers aloud:
 3. How much effort do you want to spend?
 4. How many people are you cooking for?
 5. Is there anything extra you need for tomorrow?
+
+The facilitator reads from a single slide titled `Not built`: it lists the voice
+companion, delivery and gamification as not built and summarises the question set
+above. It is the only pilot stub and it is outside the app, so no in-app button,
+screen or code exists for any of those features.
 
 The facilitator notes the answers as **stated intent**. They are kept apart from
 the app data, are never reported as the Cooked-rate and are filed separately from
