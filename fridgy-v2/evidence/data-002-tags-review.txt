@@ -1,0 +1,33 @@
+DATA-002 tag review note (criteria 0-2)
+========================================
+
+Reviewer : OpenClaude agent session on unit/data-002
+Review   : the avoid and diet tags in fridgy-v2/js/catalog.js against the
+           keyword table in fridgy-v2/test/tags.test.js (word-boundary match,
+           singular/plural, nutmeg/eggplant/peanut butter excepted).
+Base     : the catalog as merged from DATA-001 (commit e0c5690).
+
+Tag changes
+-----------
+beany-tomato-soup   avoid: [] -> ['gluten']   (ingredient "bread"; the two
+                                               steps that use it are
+                                               unchanged, the recipe already
+                                               serves it "with toast")
+
+No other tag changed. The remaining catalog already agrees with the keyword
+table and its diet tags; no recipe needed a reclassification.
+
+Scope decisions
+---------------
+- Dairy is checked like every other keyword, but the test skips named plant
+  swaps (oat/coconut/soy milk, margarine) and peanut butter. None occur in the
+  catalog today, so the skip only guards future edits.
+- Vegan recipes are checked without exceptions for meat, fish, dairy and egg;
+  they all pass. Vegetarian recipes are checked for meat, and for fish, dairy
+  or eggs only when the recipe does not already state that risk in avoid[].
+  All vegetarian recipes pass; "Cheesy Eggs on Toast" already carries
+  avoid: ['eggs', 'dairy', 'gluten'] so it is reported, not reclassified.
+
+Note: this checkout was created from the merged unit/data-002 branch, which
+records the DATA-001 catalog author as the same committer identity; the
+reviewer is the separate session named above.

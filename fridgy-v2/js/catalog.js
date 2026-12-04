@@ -383,7 +383,7 @@
       name: 'Beany Tomato Soup',
       minutes: 25,
       diet: ['vegan'],
-      avoid: [],
+      avoid: ['gluten'],
       ingredients: [
         s('cannellini beans'), s('tomato'), s('onion'), s('garlic'),
         s('basil'), s('bread'),
