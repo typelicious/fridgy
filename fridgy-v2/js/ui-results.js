@@ -105,9 +105,20 @@ FridgyUI.s2 = (function () {
     var row = el('button', 'results-row');
     row.type = 'button';
     row.setAttribute('data-recipe-id', result.id);
+    var art = el('span', 'results-art', typeof FridgyArt === 'object' ? FridgyArt.recipe(recipeName) : '');
+    art.className += ' tone-' + (typeof FridgyArt === 'object' ? FridgyArt.tone(recipeName) : 0);
+    art.setAttribute('aria-hidden', 'true');
+    row.appendChild(art);
     row.appendChild(el('span', 'results-name', recipeName));
     row.appendChild(el('span', 'results-meta',
       result.minutes + ' min \u00b7 have ' + result.have.length + ' of ' + total));
+    // Coverage as dots (not a percentage): one dot per ingredient, filled when you have it.
+    var dots = el('span', 'results-dots');
+    dots.setAttribute('aria-hidden', 'true');
+    for (var d = 0; d < total && d < 12; d += 1) {
+      dots.appendChild(el('i', d < result.have.length ? 'dot is-have' : 'dot'));
+    }
+    row.appendChild(dots);
     row.addEventListener('click', function () {
       if (typeof onOpen === 'function') onOpen(result);
     });

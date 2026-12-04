@@ -172,6 +172,12 @@ FridgyUI.s1 = (function () {
         var li = document.createElement('li');
         li.className = 'chip';
 
+        var art = document.createElement('span');
+        art.className = 'chip-art';
+        art.setAttribute('aria-hidden', 'true');
+        art.textContent = typeof FridgyArt === 'object' ? FridgyArt.ingredient(item.name) : '';
+        li.appendChild(art);
+
         var name = document.createElement('span');
         name.className = 'chip-name';
         name.textContent = item.name;
@@ -203,6 +209,12 @@ FridgyUI.s1 = (function () {
       photoItems.forEach(function (item) {
         var li = document.createElement('li');
         li.className = 'photo-chip';
+
+        var pArt = document.createElement('span');
+        pArt.className = 'chip-art';
+        pArt.setAttribute('aria-hidden', 'true');
+        pArt.textContent = typeof FridgyArt === 'object' ? FridgyArt.ingredient(item.name) : '';
+        li.appendChild(pArt);
 
         var name = document.createElement('span');
         name.className = 'photo-chip-name';

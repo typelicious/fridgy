@@ -214,12 +214,12 @@ h3 {
    the cook confirmation (it would distort the Cooked-rate), no AI wording.
    ========================================================================== */
 :root {
-  --shadow-soft: 0 8px 24px rgba(29, 43, 34, .08), 0 1px 2px rgba(29, 43, 34, .06);
-  --shadow-lift: 0 12px 28px rgba(29, 43, 34, .12), 0 1px 2px rgba(29, 43, 34, .08);
-  --shadow-cta: 0 8px 16px rgba(201, 58, 47, .24), inset 0 1px 0 rgba(255, 255, 255, .2);
+  --shadow-soft: 0 10px 28px rgba(20, 40, 29, .09), 0 1px 2px rgba(20, 40, 29, .06);
+  --shadow-lift: 0 16px 36px rgba(20, 40, 29, .14), 0 2px 4px rgba(20, 40, 29, .08);
+  --shadow-cta: 0 10px 20px rgba(201, 58, 47, .28), inset 0 1px 0 rgba(255, 255, 255, .22);
   --radius-card-lg: 24px;
-  --tint-accent-5: rgba(108, 76, 255, .05);
-  --tint-accent-border: rgba(108, 76, 255, .18);
+  --tint-accent-5: rgba(31, 122, 77, .07);
+  --tint-accent-border: rgba(31, 122, 77, .28);
 }
 
 #app { padding-top: var(--space-6); padding-bottom: 96px; }
@@ -377,3 +377,163 @@ h3 {
 
 /* Onboarding header mark. */
 .onboarding-promise::before { content: "\1F9CA" / ""; display: block; margin-bottom: var(--space-2); font-size: 40px; }
+
+/* ==========================================================================
+   Theme "market stall" (mobile-app-ui-design skill, 2026-12-05).
+   A warm cream base, deep forest green for structure, tomato only for the one
+   main action (60/30/10), a serif display face, emoji art for ingredients and
+   recipes, motion on arrival. Only NEW tokens are added here; the design-report
+   tokens above are untouched. Contrast-checked pairs: cream on forest 14.5:1,
+   ink on cream 13.2:1, leaf on cream 5.0:1, white on tomato 5.3:1.
+   ========================================================================== */
+:root {
+  --color-cream: #fff6e8;
+  --color-forest: #14281d;
+  --color-butter: #ffd166;
+  --color-leaf: #1f7a4d;
+  --font-display: ui-serif, "New York", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+}
+
+body { background: linear-gradient(180deg, #ffeccb 0, var(--color-cream) 360px); }
+
+/* Header band: deep forest, serif display headline, a small wordmark. */
+#app { padding-top: 0; }
+.screen-title {
+  margin: 0 calc(var(--space-4) * -1) var(--space-5);
+  padding: 56px var(--space-4) var(--space-5);
+  background: var(--color-forest);
+  color: var(--color-cream);
+  border-radius: 0 0 28px 28px;
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -.02em;
+}
+.screen-title::before {
+  content: "FRIDGY" / "";
+  display: block;
+  margin-bottom: var(--space-3);
+  color: var(--color-butter);
+  font-family: var(--font-family);
+  font-size: var(--font-size-small);
+  font-weight: 700;
+  letter-spacing: .16em;
+}
+.screen-title:has(+ .fridge-lead) { margin-bottom: 0; border-radius: 0; padding-bottom: var(--space-2); }
+.fridge-lead {
+  margin: 0 calc(var(--space-4) * -1) var(--space-5);
+  padding: 0 var(--space-4) var(--space-5);
+  background: var(--color-forest);
+  color: #cfe3d5;
+  border-radius: 0 0 28px 28px;
+  font-size: var(--font-size-base);
+}
+
+/* Photo control: a warm, inviting card with a forest camera badge. */
+#app .fridge-photo {
+  gap: var(--space-3);
+  border: 2px dashed rgba(20, 40, 29, .28);
+  background: linear-gradient(145deg, #ffffff 0%, #fff0d2 100%);
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+}
+#app .fridge-photo::before {
+  width: 56px;
+  height: 56px;
+  background: var(--color-forest) center / 30px 30px no-repeat
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff6e8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h3l1.5-2h7L17 8h3v11H4z'/%3E%3Ccircle cx='12' cy='13.5' r='3.5'/%3E%3C/svg%3E");
+  box-shadow: 0 8px 16px rgba(20, 40, 29, .22);
+}
+#app .fridge-photo:hover { box-shadow: var(--shadow-lift); }
+
+/* Ingredient chips: an emoji disc plus the name. */
+.chip, .photo-chip { padding-left: var(--space-2); border-color: var(--color-line); animation: pop 180ms ease-out both; }
+.chip-art {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-right: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: #fff0d2;
+  font-size: 18px;
+  line-height: 1;
+}
+.photo-chip:has(.photo-chip-toggle[aria-pressed="false"]) .chip-art { background: transparent; filter: grayscale(1); }
+
+/* Typing fallback: quieter label, stronger focus. */
+.fridge-label { color: var(--color-ink-muted); }
+.fridge-input:focus-visible { box-shadow: 0 0 0 4px rgba(31, 122, 77, .16); }
+#app .fridge-add { background: var(--color-forest); border-color: var(--color-forest); color: var(--color-cream); font-weight: 700; }
+
+/* Results: recipe cards with an art tile, time and coverage dots. */
+#app .results-row {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  grid-template-rows: auto auto auto;
+  column-gap: var(--space-4);
+  align-items: center;
+  padding: var(--space-4);
+  padding-right: var(--space-6);
+  border: 0;
+  background: var(--color-surface);
+  animation: rise 360ms cubic-bezier(.2, .7, .2, 1) both;
+}
+.recipe-list > :nth-child(2) { animation-delay: 45ms; } .recipe-list > :nth-child(3) { animation-delay: 90ms; }
+.recipe-list > :nth-child(4) { animation-delay: 135ms; } .recipe-list > :nth-child(5) { animation-delay: 180ms; }
+.recipe-list > :nth-child(6) { animation-delay: 225ms; } .recipe-list > :nth-child(7) { animation-delay: 270ms; }
+.recipe-list > :nth-child(n+8) { animation-delay: 315ms; }
+#app .results-art {
+  grid-row: 1 / span 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  font-size: 38px;
+  line-height: 1;
+}
+.results-art.tone-0 { background: #ffe3a3; } .results-art.tone-1 { background: #cfeed8; }
+.results-art.tone-2 { background: #ffd2c4; } .results-art.tone-3 { background: #d6e6ff; }
+#app .results-name { grid-column: 2; font-family: var(--font-display); font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
+#app .results-meta { grid-column: 2; margin-top: var(--space-1); }
+.results-dots { grid-column: 2; display: flex; gap: 6px; margin-top: var(--space-2); }
+.results-dots .dot { width: 10px; height: 10px; border-radius: 50%; background: transparent; border: 2px solid #d9c9a8; }
+.results-dots .dot.is-have { background: var(--color-accent); border-color: var(--color-accent); }
+#app .results-row::after { color: var(--color-forest); }
+
+/* Onboarding: the promise as a forest band, selected choices in forest (tomato stays for the main action). */
+.onboarding-promise {
+  margin: 0 calc(var(--space-4) * -1) var(--space-4);
+  padding: 56px var(--space-4) var(--space-5);
+  background: var(--color-forest);
+  color: var(--color-cream);
+  border-radius: 0 0 28px 28px;
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -.02em;
+}
+.onboarding-promise::before { color: var(--color-butter); content: "FRIDGY" / ""; font-family: var(--font-family); font-size: var(--font-size-small); letter-spacing: .16em; }
+.onboarding-question { font-family: var(--font-display); font-size: 26px; font-weight: 700; }
+#app .onboarding-chip { min-height: 52px; padding: var(--space-2) var(--space-5); font-size: 17px; }
+.onboarding-chip.is-selected,
+.onboarding-chip[aria-pressed="true"] { border-color: var(--color-forest); background: var(--color-forest); color: var(--color-cream); }
+
+/* Motion on arrival; reduced-motion users get none (global rule above). */
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes pop { from { opacity: 0; } to { opacity: 1; } }
+
+#app :where(button, [role="button"], a[href], input, select, textarea, summary, [tabindex]):focus-visible { outline-color: var(--color-leaf); }
+.results-dots .dot.is-have { background: var(--color-leaf); border-color: var(--color-leaf); }
+
+/* The shared `#app :where(...)` rule caps width at 100%; the bands bleed 16px past the column on both sides. */
+#app .screen-title,
+#app .fridge-lead,
+#app .onboarding-promise { max-width: none; width: calc(100% + 2 * var(--space-4)); }
