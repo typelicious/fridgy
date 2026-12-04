@@ -101,15 +101,21 @@ FridgyUI.s2 = (function () {
     return core.rank(inventory(ctx), prefs(ctx), catalog, { maxMinutes: selectedMinutes }) || [];
   }
 
-  // Every otherwise-matching recipe is hidden by the current filters: rank
-  // without prefs still yields results that the filtered list drops.
+  // Every otherwise-matching recipe is hidden. A diet/avoid filter is the
+  // hide-everything case whenever the fridge itself still matches. A lower
+  // time cap (UI-006) only counts when it drops a result the default cap
+  // would have shown - a fridge that already has no match at the default is
+  // the plain zero-match case (UI-004 criterion 2), not a hidden one.
   function filtersHideAll(ctx) {
-    if (!hasFilters(prefs(ctx))) return false;
     var core = (typeof FridgyCore !== 'undefined' && FridgyCore) ? FridgyCore : null;
     var catalog = (typeof FridgyCatalog !== 'undefined' && FridgyCatalog) ? FridgyCatalog : null;
     if (!core || typeof core.rank !== 'function' || !catalog) return false;
     var unfiltered = core.rank(inventory(ctx), {}, catalog) || [];
-    return unfiltered.length > 0;
+    if (!unfiltered.length) return false;
+    if (hasFilters(prefs(ctx))) return true;
+    if (selectedMinutes >= TIME_DEFAULT) return false;
+    var atDefault = core.rank(inventory(ctx), prefs(ctx), catalog, { maxMinutes: TIME_DEFAULT }) || [];
+    return atDefault.length > 0;
   }
 
   function resultRow(result, names, onOpen) {
@@ -258,9 +264,17 @@ FridgyUI.s2 = (function () {
     root.appendChild(section);
   }
 
-  // Criterion 5: one click opens S3; the back action returns to this list.
+  // Criterion 5 (UI-006): opening S3 records whether a lower time cap was in
+  // force. MEAS-001 appends the cookLog entry; until it lands this only keeps
+  // the session flag (timeFilter is session-only, never persisted, A-12).
+  function recordTimeFilter(ctx) {
+    ctx.state.timeFilter = selectedMinutes < TIME_DEFAULT;
+  }
+
+  // Criterion 5 (UI-004): one click opens S3; the back action returns here.
   function openRecipe(ctx, result, opts) {
     var ui = (typeof FridgyUI === 'object' && FridgyUI) ? FridgyUI : {};
+    recordTimeFilter(ctx);
     var openS3 = function () {
       if (typeof opts.onOpen === 'function') {
         opts.onOpen(result);
