@@ -1,0 +1,202 @@
+# MEAS-002 red proof @ unit/meas-002 (1038a22), new stats.test.js against the baseline js/app.js + js/measure.js; exit 1
+✖ criterion 0: `#stats` opens the stats view instead of S3 (4.001875ms)
+✖ criterion 0: a fresh `/#stats` load is the stats view from the first frame (1.439458ms)
+✖ criterion 0: the stats view shows exactly the cookedRate counts of its fixtures (2.249417ms)
+✖ criterion 0: `#stats` keeps working after an S3 visit and the tab survives the view (0.913459ms)
+✖ criterion 1: `Copy my stats` copies exactly the summaryVersion 1 fields (0.936ms)
+✖ criterion 1: the optional fields appear only when the data exists, summaryVersion stays 1 (0.926875ms)
+✖ criterion 1: a regex over fixture summaries finds no recipe id, ingredient, time or date (2.267917ms)
+✖ criterion 1: the copied text has no identifier, health or photo field (1.1795ms)
+✖ criterion 2: `Delete my data` asks first and deletes nothing before the confirmation (0.871333ms)
+✖ criterion 2: confirming calls store.reset() once and the stats view shows zeros (0.960459ms)
+✖ criterion 2: a failing store.reset() does not claim the data is gone (0.725375ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 0
+ℹ fail 11
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 140.216666
+
+✖ failing tests:
+
+test at fridgy-v2/test/stats.test.js:297:1
+✖ criterion 0: `#stats` opens the stats view instead of S3 (4.001875ms)
+  AssertionError [ERR_ASSERTION]: the fragment routes to the stats view
+  
+  's3' !== 'stats'
+  
+      at TestContext.<anonymous> (<repo>/fridgy-v2/test/stats.test.js:300:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 's3',
+    expected: 'stats',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at fridgy-v2/test/stats.test.js:305:1
+✖ criterion 0: a fresh `/#stats` load is the stats view from the first frame (1.439458ms)
+  AssertionError [ERR_ASSERTION]: the shell routes the fragment before measure.js loads
+  
+  's1' !== 'stats'
+  
+      at TestContext.<anonymous> (<repo>/fridgy-v2/test/stats.test.js:311:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 's1',
+    expected: 'stats',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at fridgy-v2/test/stats.test.js:320:1
+✖ criterion 0: the stats view shows exactly the cookedRate counts of its fixtures (2.249417ms)
+  AssertionError [ERR_ASSERTION]: the view shows the counts (6 entries)
+  + actual - expected
+  
+    {
+  +   no: 0,
+  +   notYet: 0,
+  +   opens: 0,
+  +   somethingElse: 0,
+  +   unknown: 0,
+  +   yes: 0
+  -   no: 1,
+  -   notYet: 1,
+  -   opens: 6,
+  -   somethingElse: 1,
+  -   unknown: 1,
+  -   yes: 2
+    }
+  
+      at TestContext.<anonymous> (<repo>/fridgy-v2/test/stats.test.js:337:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { opens: 0, yes: 0, somethingElse: 0, no: 0, notYet: 0, unknown: 0 },
+    expected: { opens: 6, yes: 2, somethingElse: 1, no: 1, notYet: 1, unknown: 1 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at fridgy-v2/test/stats.test.js:341:1
+✖ criterion 0: `#stats` keeps working after an S3 visit and the tab survives the view (0.913459ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  's3' !== 'stats'
+  
+      at TestContext.<anonymous> (<repo>/fridgy-v2/test/stats.test.js:345:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 's3',
+    expected: 'stats',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at fridgy-v2/test/stats.test.js:358:1
+✖ criterion 1: `Copy my stats` copies exactly the summaryVersion 1 fields (0.936ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'click')
+      at TestContext.<anonymous> (<repo>/fridgy-v2/test/stats.test.js:361:24)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at fridgy-v2/test/stats.test.js:384:1
+✖ criterion 1: the optional fields appear only when the data exists, summaryVersion stays 1 (0.926875ms)
+  TypeError [Error]: withStats.measure.summaryText is not a function
+      at TestContext.<anonymous> (<repo>/fridgy-v2/test/stats.test.js:393:34)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at fridgy-v2/test/stats.test.js:409:1
+✖ criterion 1: a regex over fixture summaries finds no recipe id, ingredient, time or date (2.267917ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'click')
+      at TestContext.<anonymous> (<repo>/fridgy-v2/test/stats.test.js:425:24)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at fridgy-v2/test/stats.test.js:455:1
+✖ criterion 1: the copied text has no identifier, health or photo field (1.1795ms)
+  TypeError [Error]: env.measure.summary is not a function
+      at TestContext.<anonymous> (<repo>/fridgy-v2/test/stats.test.js:460:28)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at fridgy-v2/test/stats.test.js:480:1
+✖ criterion 2: `Delete my data` asks first and deletes nothing before the confirmation (0.871333ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'click')
+      at TestContext.<anonymous> (<repo>/fridgy-v2/test/stats.test.js:491:26)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at fridgy-v2/test/stats.test.js:506:1
+✖ criterion 2: confirming calls store.reset() once and the stats view shows zeros (0.960459ms)
+  AssertionError [ERR_ASSERTION]: the fixture starts with data
+      at TestContext.<anonymous> (<repo>/fridgy-v2/test/stats.test.js:521:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at fridgy-v2/test/stats.test.js:549:1
+✖ criterion 2: a failing store.reset() does not claim the data is gone (0.725375ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'click')
+      at TestContext.<anonymous> (<repo>/fridgy-v2/test/stats.test.js:553:26)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

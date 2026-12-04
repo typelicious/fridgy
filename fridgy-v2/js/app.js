@@ -5,7 +5,7 @@
 'use strict';
 
 var FridgyApp = (function () {
-  var SCREENS = ['s0a', 's0b', 's1', 's2', 's3'];
+  var SCREENS = ['s0a', 's0b', 's1', 's2', 's3', 'stats'];
   var DATA = (typeof FridgyData !== 'undefined') ? FridgyData : { storageKey: 'fridgy.v2', schemaVersion: 1 };
   // Time tonight is session-only (UI-006, assumption A-12): never persisted.
   var SESSION_ONLY = ['timeFilter'];
@@ -69,9 +69,17 @@ var FridgyApp = (function () {
     var ui = (typeof FridgyUI === 'object' && FridgyUI) ? FridgyUI : {};
     root.dataset.screen = screen;
     if (typeof ui[screen] === 'function') {
+      // A screen that hid the frame earlier must not keep it hidden.
+      if (root.classList && typeof root.classList.remove === 'function') {
+        root.classList.remove('hidden');
+      }
       ui[screen](ctx);
     } else {
       root.textContent = '';
+      // A screen no module draws yet (S0b, S2) keeps the shell's first text:
+      // take it off the screen so the next painted screen is what the user
+      // sees. The shell keeps the same element so a module can draw into it.
+      root.classList.add('hidden');
     }
   }
 
@@ -97,6 +105,15 @@ var FridgyApp = (function () {
     };
 
     render(root, ctx, requestedScreen());
+    // `#stats` (MEAS-002): the fragment alone selects the stats view. The
+    // module registers FridgyUI.stats later (index.html loads it last), so
+    // the shell shows the frame by the fragment and the module paints into
+    // it once it loads.
+    if (requestedScreen() === 's1' && window.location.hash === '#stats') {
+      root.textContent = '';
+      root.dataset.screen = 'stats';
+      root.classList.remove('hidden');
+    }
     document.documentElement.dataset.fridgyShell = 'ready';
     return ctx;
   }
