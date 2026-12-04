@@ -369,7 +369,7 @@ FridgyUI.s1 = (function () {
 
     cta.addEventListener('click', function () {
       if (cta.disabled) return;
-      // S2 (results) ships with UI-004; until then the shell keeps S1.
+      ctx.navigate('s2');
     });
 
     renderState();

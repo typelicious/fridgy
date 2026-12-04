@@ -33,9 +33,13 @@ var FridgyApp = (function () {
     return copy;
   }
 
-  function requestedScreen() {
+  // An explicit ?screen= wins. Otherwise a first-time visitor starts at the
+  // two-step onboarding (when it exists) and a returning one at S1.
+  function requestedScreen(state) {
     var name = new URLSearchParams(window.location.search).get('screen');
-    return SCREENS.indexOf(name) === -1 ? 's1' : name;
+    if (SCREENS.indexOf(name) !== -1) return name;
+    var ui = (typeof FridgyUI === 'object' && FridgyUI) ? FridgyUI : {};
+    return (!onboardingDone(state) && typeof ui.s0a === 'function') ? 's0a' : 's1';
   }
 
   // Single entry into the shared store. Until DATA-003 lands js/store.js the
@@ -96,7 +100,7 @@ var FridgyApp = (function () {
       render(root, ctx, name);
     };
 
-    render(root, ctx, requestedScreen());
+    render(root, ctx, requestedScreen(ctx.state));
     document.documentElement.dataset.fridgyShell = 'ready';
     return ctx;
   }
