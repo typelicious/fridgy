@@ -375,7 +375,12 @@ test('criterion 2: the primary button is disabled below 3 items with the correct
 test('criterion 2: no quantity, expiry or category field exists and just one primary button', () => {
   const env = boot();
   addIngredient(env, 'eggs');
-  const inputs = q(env.app, (el) => el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA');
+  // UI-007 adds a hidden file input for the photo flow; the "exactly one
+  // field" guarantee is about a visible text-entry field, not the hidden
+  // file chooser. Exclude the sr-only photo input from that count.
+  const inputs = q(env.app, (el) =>
+    (el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA') &&
+    !/\bfridge-photo-input\b/.test(el.className));
   assert.equal(inputs.length, 1, 'one field only');
   const words = `${env.app.textContent} ${env.app.all().map((e) => Object.values(e.attributes).join(' ')).join(' ')}`;
   assert.doesNotMatch(words, /quantity|expiry|expires|category/i);

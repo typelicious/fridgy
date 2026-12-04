@@ -105,3 +105,74 @@
   color: var(--color-ink-muted);
   font-size: var(--font-size-small);
 }
+
+/* UI-007: the photo control is secondary — not a primary action — and the
+   recognized list sits below with its own visible kept/removed toggles. */
+
+.fridge-photo {
+  width: 100%;
+  min-height: 48px;
+  margin-top: var(--space-4);
+}
+
+.fridge-photo-input {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.fridge-sim {
+  margin: var(--space-3) 0 0;
+  color: var(--color-ink-muted);
+  font-size: var(--font-size-small);
+}
+
+.photo-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.photo-chip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: var(--size-touch-min);
+  padding-left: var(--space-4);
+  border: var(--border-width-card) solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.photo-chip-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.photo-chip-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--size-touch-min);
+  min-height: var(--size-touch-min);
+  margin-left: var(--space-1);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--font-size-small);
+  cursor: pointer;
+}
+

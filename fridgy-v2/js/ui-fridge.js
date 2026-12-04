@@ -46,6 +46,13 @@ FridgyUI.s1 = (function () {
     return notice;
   }
 
+  // A recognized photo item. `source` is "photo-sim" so it survives a reload
+  // through the store (UI-007, criterion 4); `kept` is the per-Acceptance
+  // toggle this screen owns, not persisted.
+  function photoItem(name) {
+    return { name: name, source: 'photo-sim', kept: true };
+  }
+
   return function (ctx) {
     ctx.root.textContent = '';
 
@@ -72,10 +79,43 @@ FridgyUI.s1 = (function () {
     addButton.className = 'fridge-add';
     addButton.textContent = 'Add';
 
+    // UI-007: a secondary control to choose a photo. The label is the visible
+    // control; the hidden (sr-only) file input inside it carries the actual
+    // accept/capture contract so the control stays keyboard reachable.
+    var photoButton = document.createElement('button');
+    photoButton.type = 'button';
+    photoButton.className = 'btn-secondary fridge-photo';
+    photoButton.textContent = 'Add a photo of your fridge';
+
+    var photoLabel = document.createElement('span');
+    photoLabel.className = 'sr-only';
+    photoLabel.textContent = 'Choose a photo of your fridge';
+
+    var photoInput = document.createElement('input');
+    photoInput.type = 'file';
+    photoInput.className = 'fridge-photo-input sr-only';
+    photoInput.setAttribute('accept', 'image/*');
+    photoInput.setAttribute('capture', 'environment');
+    photoInput.appendChild(photoLabel);
+
+    photoButton.addEventListener('click', function () {
+      // Only the chosen file is ever described (a sample group); its bytes,
+      // name and size are never read.
+      if (typeof photoInput.click === 'function') photoInput.click();
+    });
+
     var error = document.createElement('p');
     error.className = 'fridge-error';
     error.setAttribute('role', 'alert');
     error.hidden = true;
+
+    var simNotice = document.createElement('p');
+    simNotice.className = 'fridge-sim';
+    simNotice.textContent = 'Simulated recognition for the demo';
+
+    var photoList = document.createElement('ul');
+    photoList.className = 'photo-chip-list';
+    photoList.setAttribute('aria-label', 'Recognized ingredients');
 
     var list = document.createElement('ul');
     list.className = 'chip-list';
@@ -98,10 +138,15 @@ FridgyUI.s1 = (function () {
     ctx.root.appendChild(list);
     ctx.root.appendChild(hint);
     ctx.root.appendChild(cta);
+    ctx.root.appendChild(photoButton);
+    ctx.root.appendChild(photoInput);
+    ctx.root.appendChild(simNotice);
+    ctx.root.appendChild(photoList);
     var statusNotice = notice(ctx, ctx.statusNotice);
     if (statusNotice) ctx.root.appendChild(statusNotice);
 
     var highlighted = null;
+    var photoItems = [];
 
     function renderChips() {
       var items = inventory(ctx);
@@ -133,9 +178,37 @@ FridgyUI.s1 = (function () {
       });
     }
 
+    // One recognized item: a chip with a visible kept/removed text toggle and
+    // a real button target (>= 44x44 px, keyboard reachable). The state text
+    // changes synchronously, so the list updates instantly once it appears.
+    function renderPhotoList() {
+      photoList.textContent = '';
+      photoItems.forEach(function (item) {
+        var li = document.createElement('li');
+        li.className = 'photo-chip';
+
+        var name = document.createElement('span');
+        name.className = 'photo-chip-name';
+        name.textContent = item.name;
+
+        var toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'photo-chip-toggle';
+        toggle.textContent = item.kept ? 'kept' : 'removed';
+        toggle.setAttribute('aria-label', item.name + ': ' + (item.kept ? 'kept' : 'removed'));
+        toggle.setAttribute('aria-pressed', item.kept ? 'true' : 'false');
+        toggle.addEventListener('click', function () { togglePhoto(item); });
+
+        li.appendChild(name);
+        li.appendChild(toggle);
+        photoList.appendChild(li);
+      });
+    }
+
     function renderState() {
       var items = inventory(ctx);
       renderChips();
+      renderPhotoList();
       var disabled = items.length < MIN_ITEMS;
       cta.disabled = disabled;
       cta.setAttribute('aria-disabled', disabled ? 'true' : 'false');
@@ -200,6 +273,58 @@ FridgyUI.s1 = (function () {
       field.focus();
     }
 
+    // Toggle a recognized item between kept and removed. Kept items enter the
+    // inventory; removed items leave it. The photo bytes are never touched.
+    function togglePhoto(item) {
+      item.kept = !item.kept;
+      var items = inventory(ctx);
+      if (item.kept) {
+        if (!items.some(function (i) { return i.name.toLowerCase() === item.name.toLowerCase(); })) {
+          items.push({ name: item.name, source: 'photo-sim' });
+        }
+      } else {
+        var idx = items.findIndex(function (i) { return i.name.toLowerCase() === item.name.toLowerCase(); });
+        if (idx !== -1) items.splice(idx, 1);
+      }
+      write(ctx.state);
+      renderState();
+    }
+
+    function choosePhoto() {
+      var recognize = (typeof FridgyRecognize === 'object' && FridgyRecognize)
+        ? FridgyRecognize : null;
+      // No photo bytes are read. The chosen file supplies only an orientation
+      // sample id; recognition is simulated from a static fixture.
+      var meta = { sampleId: 'fridge' };
+      var result = recognize && recognize.recognize ? recognize.recognize(meta) : null;
+      var valid = recognize && recognize.consume ? recognize.consume(result) : null;
+      if (!valid || valid.ok !== true) {
+        return;
+      }
+      var names = (valid.result.items || []).map(function (item) {
+        return typeof item === 'string' ? item : item.name;
+      }).filter(function (name) {
+        return typeof name === 'string' && name.trim().length >= MIN_LENGTH;
+      });
+      // Remove any prior recognized items first so a newly chosen photo
+      // replaces the previous list rather than accumulating onto it.
+      var items = inventory(ctx);
+      var kept = photoItems.filter(function (item) { return item.kept; });
+      kept.forEach(function (item) {
+        var idx = items.findIndex(function (i) { return i.name.toLowerCase() === item.name.toLowerCase(); });
+        if (idx !== -1) items.splice(idx, 1);
+      });
+      photoItems = names.map(photoItem);
+      photoItems.forEach(function (item) {
+        if (!items.some(function (i) { return i.name.toLowerCase() === item.name.toLowerCase(); })) {
+          items.push({ name: item.name, source: 'photo-sim' });
+        }
+      });
+      write(ctx.state);
+      renderState();
+      field.focus();
+    }
+
     field.addEventListener('input', clearError);
     field.addEventListener('keydown', function (event) {
       if (event.key === 'Enter' && !event.isComposing) {
@@ -208,6 +333,7 @@ FridgyUI.s1 = (function () {
       }
     });
     addButton.addEventListener('click', addChip);
+    photoInput.addEventListener('change', choosePhoto);
 
     cta.addEventListener('click', function () {
       if (cta.disabled) return;
