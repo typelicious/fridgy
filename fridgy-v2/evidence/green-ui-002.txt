@@ -1,0 +1,22 @@
+✔ criterion 0: on load the input has focus, a visible label and the e.g. eggs placeholder (1.850125ms)
+✔ criterion 1: pressing Enter adds a chip and clears the field (1.102917ms)
+✔ criterion 1: a duplicate (case-insensitive) is not added and the existing chip is highlighted (0.645833ms)
+✔ criterion 1: the chip appears synchronously (well inside 100 ms) (0.87175ms)
+✔ criterion 2: items shorter than 3 characters are rejected with visible text (0.573208ms)
+✔ criterion 2: the primary button is disabled below 3 items with the correct Add N more (0.744083ms)
+✔ criterion 2: no quantity, expiry or category field exists and just one primary button (0.5505ms)
+✔ criterion 2: chip delete targets are real buttons reachable by keyboard (0.479458ms)
+✔ criterion 2: the inventory survives a reload through the store (0.836458ms)
+✔ criterion 2: a readonly record is never overwritten by adding (0.458291ms)
+✔ criterion 2: S1 also works without js/store.js (memory status) (0.394208ms)
+✔ criterion 2: ui-fridge.css sizes the chip delete control at 44px from the token (0.316459ms)
+✔ evidence: real S1 in Chromium - focus, 100ms chip, targets at 320px (397.604542ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 573.824625
+exit=0

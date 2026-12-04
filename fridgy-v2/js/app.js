@@ -9,6 +9,13 @@ var FridgyApp = (function () {
   var DATA = (typeof FridgyData !== 'undefined') ? FridgyData : { storageKey: 'fridgy.v2', schemaVersion: 1 };
   // Time tonight is session-only (UI-006, assumption A-12): never persisted.
   var SESSION_ONLY = ['timeFilter'];
+  // Shape every screen can rely on while js/store.js is unavailable.
+  var MEMORY_STATE = {
+    schemaVersion: 1,
+    inventory: [],
+    prefs: { diet: '', avoid: [], onboardingDone: false },
+    cookLog: []
+  };
 
   function appRoot() {
     return document.getElementById('app');
@@ -30,12 +37,15 @@ var FridgyApp = (function () {
   // shell keeps its state in memory and reports store.status = 'memory'.
   function openStore() {
     var store = typeof FridgyStore !== 'undefined' ? FridgyStore : null;
-    var state = store ? store.load() : {};
+    // js/store.js owns the storage key and reports a foreign record as
+    // 'readonly'; only 'ok' may be written back.
+    var writable = !!store && store.status === 'ok';
+    var state = store ? store.load() : MEMORY_STATE;
     return {
       state: state && typeof state === 'object' ? state : {},
       status: store ? store.status : 'memory',
       save: function () {
-        return store ? store.save(DATA.storageKey, persisted(state)) : null;
+        return writable ? store.save(persisted(state)) : null;
       },
       reset: function () {
         return store ? store.reset() : null;
