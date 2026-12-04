@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "simulated": true,
+  "items": [
+    { "name": "eggs" },
+    { "name": "spinach" },
+    { "name": "cherry tomatoes" },
+    { "name": "onion" },
+    { "name": "cheese" },
+    { "name": "lemon" },
+    { "name": "olive oil" },
+    { "name": "parsley" }
+  ]
+}
