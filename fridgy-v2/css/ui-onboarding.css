@@ -1,1 +1,89 @@
-/* Fridgy v2 - onboarding styles. Implemented by UI-003. */
+/* Fridgy v2 - S0a/S0b onboarding styles. Implemented by UI-003.
+   Tokens only (app.css). Next and Skip share --onboarding-action-height and
+   one flex basis, so they are exactly the same size; every tappable control
+   stays at least 44x44 CSS px and no text is below 14px. */
+
+:root {
+  --onboarding-action-height: var(--size-touch-min);
+}
+
+/* Keep the promise line above the fold at 360x640 (design-report 1.7). */
+.onboarding-promise {
+  margin-bottom: var(--space-2);
+}
+
+.onboarding-title {
+  margin-bottom: var(--space-2);
+}
+
+.onboarding-question {
+  margin: var(--space-5) 0 var(--space-3);
+}
+
+.onboarding-avoid-line {
+  margin: 0 0 var(--space-4);
+  color: var(--color-ink-muted);
+  font-size: var(--font-size-small);
+}
+
+.onboarding-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-5);
+}
+
+.onboarding-chip {
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-width-input) solid var(--color-border-input);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: var(--font-size-base);
+}
+
+.onboarding-chip.is-selected,
+.onboarding-chip[aria-pressed="true"] {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: var(--font-weight-h3);
+}
+
+.onboarding-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+/* One border width on both buttons keeps their box the same size; the
+   secondary button only differs in border colour. */
+.onboarding-actions .onboarding-action {
+  flex: 1 1 0;
+  width: 50%;
+  min-width: 0;
+  min-height: var(--onboarding-action-height);
+  border: var(--border-width-input) solid transparent;
+}
+
+.onboarding-actions .btn-secondary {
+  border-color: var(--color-border-input);
+}
+
+.onboarding-skip-all {
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-1);
+  border: 0;
+  background: transparent;
+  color: var(--color-ink-muted);
+  font-size: var(--font-size-small);
+  text-decoration: underline;
+}
+
+/* The Preferences sheet (choose a diet and what to avoid, then Done) reuses
+   the onboarding chip and button tokens so the two surfaces feel the same. */
+.onboarding-prefs-done {
+  margin-top: var(--space-4);
+  width: 100%;
+  min-height: var(--onboarding-action-height);
+}
