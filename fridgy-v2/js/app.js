@@ -105,15 +105,17 @@ var FridgyApp = (function () {
     };
 
     render(root, ctx, requestedScreen());
+    // `#stats` (MEAS-002): the fragment alone selects the stats view. The
+    // module registers FridgyUI.stats later (index.html loads it last), so
+    // the shell shows the frame by the fragment and the module paints into
+    // it once it loads.
+    if (requestedScreen() === 's1' && window.location.hash === '#stats') {
+      root.textContent = '';
+      root.dataset.screen = 'stats';
+      root.classList.remove('hidden');
+    }
     document.documentElement.dataset.fridgyShell = 'ready';
     return ctx;
-  }
-
-  // `#stats` (MEAS-002): the module registers FridgyUI.stats itself, so the
-  // hash alone decides between the stats view and the normal start screen.
-  // Redirecting the hash before routing keeps the first frame in sync.
-  if (requestedScreen() === 's1' && window.location.hash === '#stats') {
-    window.location.replace('#s3');
   }
 
   return mount();

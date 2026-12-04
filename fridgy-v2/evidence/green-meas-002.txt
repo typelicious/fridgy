@@ -1,18 +1,20 @@
 # MEAS-002 green @ unit/meas-002, js/app.js + js/measure.js + test/stats.test.js; exit 0
-✔ criterion 0: `#stats` opens the stats view instead of S3 (4.217125ms)
-✔ criterion 0: the stats view shows exactly the cookedRate counts of its fixtures (3.438541ms)
-✔ criterion 0: `#stats` keeps working after an S3 visit and the tab survives the view (5.841917ms)
-✔ criterion 1: `Copy my stats` copies exactly the summaryVersion 1 fields (1.381042ms)
-✔ criterion 1: the optional fields appear only when the data exists, summaryVersion stays 1 (1.73825ms)
-✔ criterion 1: a regex over fixture summaries finds no recipe id, ingredient, time or date (3.460792ms)
-✔ criterion 1: the copied text has no identifier, health or photo field (0.873208ms)
-✔ criterion 2: `Delete my data` asks first and deletes nothing before the confirmation (0.904958ms)
-✔ criterion 2: confirming calls store.reset() once and the stats view shows zeros (1.446667ms)
-✔ criterion 2: a failing store.reset() does not claim the data is gone (1.067708ms)
-ℹ tests 10
+✔ criterion 0: `#stats` opens the stats view instead of S3 (4.775958ms)
+✔ criterion 0: a fresh `/#stats` load is the stats view from the first frame (2.106583ms)
+✔ criterion 0: the stats view shows exactly the cookedRate counts of its fixtures (3.266292ms)
+✔ criterion 0: `#stats` keeps working after an S3 visit and the tab survives the view (4.216375ms)
+✔ criterion 1: `Copy my stats` copies exactly the summaryVersion 1 fields (1.16025ms)
+✔ criterion 1: the optional fields appear only when the data exists, summaryVersion stays 1 (1.809375ms)
+✔ criterion 1: a regex over fixture summaries finds no recipe id, ingredient, time or date (2.801041ms)
+✔ criterion 1: the copied text has no identifier, health or photo field (1.037458ms)
+✔ criterion 2: `Delete my data` asks first and deletes nothing before the confirmation (1.186292ms)
+✔ criterion 2: confirming calls store.reset() once and the stats view shows zeros (1.079542ms)
+✔ criterion 2: a failing store.reset() does not claim the data is gone (0.840125ms)
+ℹ tests 11
 ℹ suites 0
-ℹ pass 10
+ℹ pass 11
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
+ℹ duration_ms 146.657791

@@ -409,7 +409,7 @@ var FridgyMeasure = (function () {
 
   var SUMMARY_VERSION = 1;
   var APP_VERSION = '2.0.0';
-  var WINDOW_DAYS = MAX_AGE_MS / (24 * 60 * 60 * 1000);
+  var WINDOW_DAYS = Math.round(MAX_AGE_MS / (24 * 60 * 60 * 1000));
   // Data contract, summaryVersion 1: these fields always, nothing else. The
   // optional fields ride along only when the data exists so an older reader
   // of the same version keeps parsing the text.

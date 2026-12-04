@@ -194,7 +194,7 @@ function frozenDate(at) {
 
 // Boots the app on the given storage. `hash` is appended to the url so the
 // shell and js/measure.js see the same `#stats` navigation the browser makes.
-function boot(storage, now, screen = 's3', hash = '#stats') {
+function boot(storage, now, screen = 's3', hash = '#stats', opts = {}) {
   const { doc, app } = documentWith();
   const clipboard = [];
   const sandbox = {
@@ -235,8 +235,12 @@ function boot(storage, now, screen = 's3', hash = '#stats') {
   run(JS('ui-onboarding.js'));
   run(JS('ui-results.js'));
   run(JS('ui-recipe.js'));
-  run(JS('measure.js'));
+  // The shell's first frame before js/measure.js is loaded, as a real page
+  // load sees it (index.html loads measure.js last).
+  const firstFrame = { screen: app.dataset.screen, hidden: app.classList.contains('hidden') };
+  if (!opts.withoutMeasure) run(JS('measure.js'));
   return {
+    firstFrame,
     ctx: sandbox.FridgyApp,
     measure: sandbox.FridgyMeasure,
     store: sandbox.FridgyStore,
@@ -296,6 +300,21 @@ test('criterion 0: `#stats` opens the stats view instead of S3', () => {
   assert.equal(env.app.dataset.screen, 'stats', 'the fragment routes to the stats view');
   assert.ok(byClass(env.app, 'stats-list')[0], 'the view draws its counts');
   assert.ok(button(env.app, COPY), 'the `Copy my stats` button is on the view');
+});
+
+test('criterion 0: a fresh `/#stats` load is the stats view from the first frame', () => {
+  const at = Date.now();
+  const storage = new MemoryStorage({ [STORAGE_KEY]: seedRecord({ cookLog: mixedLog(at) }) });
+  // The shell painted S1 before js/measure.js existed; the frame must already
+  // be the (empty, but visible) stats frame, not S1 and not the hidden shell.
+  const early = boot(storage, at, null, '#stats', { withoutMeasure: true });
+  assert.equal(early.firstFrame.screen, 'stats', 'the shell routes the fragment before measure.js loads');
+  assert.equal(early.firstFrame.hidden, false, 'the stats frame is not the hidden empty shell');
+
+  const env = boot(storage, at);
+  assert.equal(env.app.dataset.screen, 'stats');
+  assert.ok(byClass(env.app, 'stats-list')[0], 'the view draws its counts once loaded');
+  assert.ok(button(env.app, COPY), '`Copy my stats` is on the view once loaded');
 });
 
 test('criterion 0: the stats view shows exactly the cookedRate counts of its fixtures', () => {
@@ -422,11 +441,14 @@ test('criterion 1: a regex over fixture summaries finds no recipe id, ingredient
     .filter((line) => /^windowDays\t/.test(line))
     .map((line) => Number(line.split('\t')[1]));
   assert.deepEqual(dayValues, [14], 'the window is whole days');
-  const copiedValues = text.split('\n')
-    .filter((line) => /^opens\t|^yes\t|^somethingElse\t|^no\t|^notYet\t|^unknown\t|^windowDays\t/.test(line))
-    .map((line) => line.split('\t')[1]);
-  assert.ok(copiedValues.length >= 7, 'the counts are in the text');
-  for (const value of copiedValues) assert.match(value, /^\d+$/, `${value} is a whole count`);
+  // Everything except the version string is a whole number: a fractional
+  // window or count would leak a finer-than-day time into the copy.
+  const pairs = text.split('\n').filter(Boolean).map((line) => line.split('\t'));
+  assert.ok(pairs.length >= 9, 'the counts are in the text');
+  for (const [key, value] of pairs) {
+    if (key === 'appVersion') continue;
+    assert.match(value, /^\d+$/, `${key} is a whole number, got ${value}`);
+  }
   assert.ok(!/hour|minute|second|ms\b/i.test(text), 'no finer unit is named');
 });
 
@@ -436,6 +458,15 @@ test('criterion 1: the copied text has no identifier, health or photo field', ()
     [STORAGE_KEY]: seedRecord({ cookLog: mixedLog(at), recognitionStats: { shown: 2, removed: 1, manualAdded: 0 } }),
   }), at);
   const data = env.measure.summary(at);
+  // windowDays is the whole-day window. It may not be derived through a
+  // floating-point division of the age in ms: that can yield a fractional
+  // number (e.g. 12.345), which is time finer than a day.
+  const source = fs.readFileSync(JS('measure.js'), 'utf8');
+  const windowLine = source.split('\n').find((line) => /^\s*var WINDOW_DAYS\s*=/.test(line));
+  assert.ok(windowLine, 'measure.js declares the window');
+  assert.ok(!/\//.test(windowLine) || /Math\.(round|floor|ceil|trunc)\(/.test(windowLine),
+    'a derived windowDays is rounded to a whole number');
+  assert.match(String(data.windowDays), /^\d+$/, 'windowDays is a whole number');
   for (const key of Object.keys(data)) {
     assert.ok(CONTRACT_BASE.includes(key) || CONTRACT_OPTIONAL.includes(key) ||
       /^recognition(Shown|Removed|ManualAdded)$/.test(key), `field ${key} is in the contract`);
