@@ -1,0 +1,151 @@
+TAP version 13
+# Subtest: criterion 0: S1 shows a secondary "Add a photo of your fridge" button
+ok 1 - criterion 0: S1 shows a secondary "Add a photo of your fridge" button
+  ---
+  duration_ms: 2.760125
+  type: 'test'
+  ...
+# Subtest: criterion 0: the photo input accepts images and allows camera capture
+ok 2 - criterion 0: the photo input accepts images and allows camera capture
+  ---
+  duration_ms: 1.136125
+  type: 'test'
+  ...
+# Subtest: criterion 0: the primary button stays "What can I cook?" and is still the only primary
+ok 3 - criterion 0: the primary button stays "What can I cook?" and is still the only primary
+  ---
+  duration_ms: 0.645583
+  type: 'test'
+  ...
+# Subtest: criterion 1: choosing a photo shows a list of recognized chips, all kept by default
+ok 4 - criterion 1: choosing a photo shows a list of recognized chips, all kept by default
+  ---
+  duration_ms: 1.104709
+  type: 'test'
+  ...
+# Subtest: criterion 1: one click toggles kept -> removed and back
+ok 5 - criterion 1: one click toggles kept -> removed and back
+  ---
+  duration_ms: 1.043875
+  type: 'test'
+  ...
+# Subtest: criterion 1: a recognized toggle is a real button keyboard-reachable
+ok 6 - criterion 1: a recognized toggle is a real button keyboard-reachable
+  ---
+  duration_ms: 0.804958
+  type: 'test'
+  ...
+# Subtest: criterion 1: toggling a recognized item updates the inventory (kept enters, removed leaves)
+ok 7 - criterion 1: toggling a recognized item updates the inventory (kept enters, removed leaves)
+  ---
+  duration_ms: 0.842625
+  type: 'test'
+  ...
+# Subtest: criterion 2: "Simulated recognition for the demo" sits next to the list
+ok 8 - criterion 2: "Simulated recognition for the demo" sits next to the list
+  ---
+  duration_ms: 0.505958
+  type: 'test'
+  ...
+# Subtest: criterion 2: no UI string claims AI or automatic detection by a model
+ok 9 - criterion 2: no UI string claims AI or automatic detection by a model
+  ---
+  duration_ms: 0.921083
+  type: 'test'
+  ...
+# Subtest: criterion 1: ui-fridge.css sizes photo toggles at 44px from the token
+ok 10 - criterion 1: ui-fridge.css sizes photo toggles at 44px from the token
+  ---
+  duration_ms: 0.260833
+  type: 'test'
+  ...
+# Subtest: criterion 3: every kept chip defaults into the inventory with source photo-sim
+ok 11 - criterion 3: every kept chip defaults into the inventory with source photo-sim
+  ---
+  duration_ms: 0.778375
+  type: 'test'
+  ...
+# Subtest: criterion 3: a removed chip appears in no inventory, ranking, have marker or cook log
+ok 12 - criterion 3: a removed chip appears in no inventory, ranking, have marker or cook log
+  ---
+  duration_ms: 3.934084
+  type: 'test'
+  ...
+# Subtest: criterion 3: kept chips survive a reload through the store
+ok 13 - criterion 3: kept chips survive a reload through the store
+  ---
+  duration_ms: 1.093958
+  type: 'test'
+  ...
+# Subtest: criterion 3: a removed chip stays out after a reload
+ok 14 - criterion 3: a removed chip stays out after a reload
+  ---
+  duration_ms: 1.349292
+  type: 'test'
+  ...
+# Subtest: criterion 4: "Photo stays on your device" is shown next to the list
+not ok 15 - criterion 4: "Photo stays on your device" is shown next to the list
+  ---
+  duration_ms: 0.77975
+  type: 'test'
+  location: '<repo>/fridgy-v2/test/ui-photo.test.js:421:1'
+  failureType: 'testCodeFailure'
+  error: 'the on-device notice is present'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (<repo>/fridgy-v2/test/ui-photo.test.js:424:10)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: criterion 4: choosing a photo makes no fetch, XHR or beacon call
+ok 16 - criterion 4: choosing a photo makes no fetch, XHR or beacon call
+  ---
+  duration_ms: 0.588166
+  type: 'test'
+  ...
+# Subtest: criterion 4: no image bytes reach any storage key
+ok 17 - criterion 4: no image bytes reach any storage key
+  ---
+  duration_ms: 0.69
+  type: 'test'
+  ...
+# Subtest: criterion 5: manual chips carry source:manual, recognized chips source:photo-sim
+ok 18 - criterion 5: manual chips carry source:manual, recognized chips source:photo-sim
+  ---
+  duration_ms: 0.616583
+  type: 'test'
+  ...
+# Subtest: criterion 5: a manual name equal to a recognized chip (any case) is not added twice
+ok 19 - criterion 5: a manual name equal to a recognized chip (any case) is not added twice
+  ---
+  duration_ms: 0.695667
+  type: 'test'
+  ...
+# Subtest: criterion 5: a recognized name equal to an existing manual chip is not added twice
+ok 20 - criterion 5: a recognized name equal to an existing manual chip is not added twice
+  ---
+  duration_ms: 0.621709
+  type: 'test'
+  ...
+# Subtest: evidence: a real chosen file is never read and the list appears within 300ms
+ok 21 - evidence: a real chosen file is never read and the list appears within 300ms
+  ---
+  duration_ms: 371.767542
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 20
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 756.180667

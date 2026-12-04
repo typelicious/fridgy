@@ -1,0 +1,136 @@
+TAP version 13
+# Subtest: criterion 0: S1 shows a secondary "Add a photo of your fridge" button
+ok 1 - criterion 0: S1 shows a secondary "Add a photo of your fridge" button
+  ---
+  duration_ms: 3.504125
+  type: 'test'
+  ...
+# Subtest: criterion 0: the photo input accepts images and allows camera capture
+ok 2 - criterion 0: the photo input accepts images and allows camera capture
+  ---
+  duration_ms: 1.657875
+  type: 'test'
+  ...
+# Subtest: criterion 0: the primary button stays "What can I cook?" and is still the only primary
+ok 3 - criterion 0: the primary button stays "What can I cook?" and is still the only primary
+  ---
+  duration_ms: 1.786292
+  type: 'test'
+  ...
+# Subtest: criterion 1: choosing a photo shows a list of recognized chips, all kept by default
+ok 4 - criterion 1: choosing a photo shows a list of recognized chips, all kept by default
+  ---
+  duration_ms: 1.155792
+  type: 'test'
+  ...
+# Subtest: criterion 1: one click toggles kept -> removed and back
+ok 5 - criterion 1: one click toggles kept -> removed and back
+  ---
+  duration_ms: 0.943542
+  type: 'test'
+  ...
+# Subtest: criterion 1: a recognized toggle is a real button keyboard-reachable
+ok 6 - criterion 1: a recognized toggle is a real button keyboard-reachable
+  ---
+  duration_ms: 0.605334
+  type: 'test'
+  ...
+# Subtest: criterion 1: toggling a recognized item updates the inventory (kept enters, removed leaves)
+ok 7 - criterion 1: toggling a recognized item updates the inventory (kept enters, removed leaves)
+  ---
+  duration_ms: 0.680625
+  type: 'test'
+  ...
+# Subtest: criterion 2: "Simulated recognition for the demo" sits next to the list
+ok 8 - criterion 2: "Simulated recognition for the demo" sits next to the list
+  ---
+  duration_ms: 0.490792
+  type: 'test'
+  ...
+# Subtest: criterion 2: no UI string claims AI or automatic detection by a model
+ok 9 - criterion 2: no UI string claims AI or automatic detection by a model
+  ---
+  duration_ms: 0.804875
+  type: 'test'
+  ...
+# Subtest: criterion 1: ui-fridge.css sizes photo toggles at 44px from the token
+ok 10 - criterion 1: ui-fridge.css sizes photo toggles at 44px from the token
+  ---
+  duration_ms: 0.216084
+  type: 'test'
+  ...
+# Subtest: criterion 3: every kept chip defaults into the inventory with source photo-sim
+ok 11 - criterion 3: every kept chip defaults into the inventory with source photo-sim
+  ---
+  duration_ms: 0.747958
+  type: 'test'
+  ...
+# Subtest: criterion 3: a removed chip appears in no inventory, ranking, have marker or cook log
+ok 12 - criterion 3: a removed chip appears in no inventory, ranking, have marker or cook log
+  ---
+  duration_ms: 3.967875
+  type: 'test'
+  ...
+# Subtest: criterion 3: kept chips survive a reload through the store
+ok 13 - criterion 3: kept chips survive a reload through the store
+  ---
+  duration_ms: 1.302917
+  type: 'test'
+  ...
+# Subtest: criterion 3: a removed chip stays out after a reload
+ok 14 - criterion 3: a removed chip stays out after a reload
+  ---
+  duration_ms: 1.566459
+  type: 'test'
+  ...
+# Subtest: criterion 4: "Photo stays on your device" is shown next to the list
+ok 15 - criterion 4: "Photo stays on your device" is shown next to the list
+  ---
+  duration_ms: 0.666583
+  type: 'test'
+  ...
+# Subtest: criterion 4: choosing a photo makes no fetch, XHR or beacon call
+ok 16 - criterion 4: choosing a photo makes no fetch, XHR or beacon call
+  ---
+  duration_ms: 0.929417
+  type: 'test'
+  ...
+# Subtest: criterion 4: no image bytes reach any storage key
+ok 17 - criterion 4: no image bytes reach any storage key
+  ---
+  duration_ms: 0.952666
+  type: 'test'
+  ...
+# Subtest: criterion 5: manual chips carry source:manual, recognized chips source:photo-sim
+ok 18 - criterion 5: manual chips carry source:manual, recognized chips source:photo-sim
+  ---
+  duration_ms: 0.935792
+  type: 'test'
+  ...
+# Subtest: criterion 5: a manual name equal to a recognized chip (any case) is not added twice
+ok 19 - criterion 5: a manual name equal to a recognized chip (any case) is not added twice
+  ---
+  duration_ms: 0.994625
+  type: 'test'
+  ...
+# Subtest: criterion 5: a recognized name equal to an existing manual chip is not added twice
+ok 20 - criterion 5: a recognized name equal to an existing manual chip is not added twice
+  ---
+  duration_ms: 0.535958
+  type: 'test'
+  ...
+# Subtest: evidence: a real chosen file is never read and the list appears within 300ms
+ok 21 - evidence: a real chosen file is never read and the list appears within 300ms
+  ---
+  duration_ms: 392.953875
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 754.238541
