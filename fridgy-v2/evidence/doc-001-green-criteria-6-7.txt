@@ -1,0 +1,29 @@
+# DOC-001 green proof for criteria 6-7 (2026-12-04T23:53:37Z)
+
+## [6] facilitator-read probe, stated intent, kept apart from app data, no in-app stub
+36:The question **`Would you cook this tonight?`** records stated intent only. It is
+43:facilitator therefore speaks the MealCompanion question set aloud and the tester
+52:The facilitator reads from a single slide titled `Not built`: it lists the voice
+54:above. It is the only pilot stub and it is outside the app, so no in-app button,
+57:The facilitator notes the answers as **stated intent**. They are kept apart from
+
+## [7] photo on device only, not stored nor sent, simulated with fixtures, no accuracy claim
+pilot-protocol.md:74:- The photo is read on the device only. It is neither stored nor sent: only kept
+pilot-protocol.md:76:- Recognition is simulated with fixtures. Choosing a sample photo lists that
+pilot-protocol.md:78:- This protocol makes no accuracy claim about recognition and sets no accuracy
+README.md:36:- The photo is read on the device only. It is neither stored nor sent: only the
+README.md:39:- Recognition is simulated with fixtures. Choosing a sample photo lists that fixture
+
+## in-app stub scan (no voice/delivery/gamification/ADHD code)
+none found
+
+## German/non-English scan of docs
+no umlauts
+
+## node --test fridgy-v2/test/ (tail)
+ℹ pass 219
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2813.194833
