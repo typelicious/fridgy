@@ -1,0 +1,109 @@
+# CORE-002 red proof @ base e0c5690 (rank.test.js final + js/match.js at base); exit 1
+✖ criterion 0: at most 10 recipes, >= 1 matched non-staple, sorted by coverage, minutes, missing, id (2.373208ms)
+✖ criterion 1: each result carries have, missing, staplesAssumed, coverage and minutes (0.600375ms)
+✔ criterion 2: no hype or random value is used anywhere in the core block (0.447167ms)
+✖ criterion 3: diet and avoid preferences filter as specified, no prefs filters nothing (0.4985ms)
+✖ criterion 4: the five discovery fridges are deterministic and the fifth is empty (0.407208ms)
+✖ criterion 5: Fridge-Raid Omelette in the top 5 for fridge 1, Garlic Chili Spaghetti in the top 3 for fridge 3 (0.423834ms)
+✖ criterion 6: maxMinutes removes longer recipes and no result exceeds it (0.664917ms)
+✖ criterion 7: omitted or 45 maxMinutes equals the uncapped ranking; cap is not a score and not in prefs (0.487041ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 1
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 122.471042
+✖ failing tests:
+test at fridgy-v2/test/rank.test.js:55:1
+✖ criterion 0: at most 10 recipes, >= 1 matched non-staple, sorted by coverage, minutes, missing, id (2.373208ms)
+  AssertionError [ERR_ASSERTION]: FridgyCore.rank must be a function
+  + actual - expected
+  + 'undefined'
+  - 'function'
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+test at fridgy-v2/test/rank.test.js:85:1
+✖ criterion 1: each result carries have, missing, staplesAssumed, coverage and minutes (0.600375ms)
+  AssertionError [ERR_ASSERTION]: FridgyCore.rank must be a function
+  + actual - expected
+  + 'undefined'
+  - 'function'
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+test at fridgy-v2/test/rank.test.js:127:1
+✖ criterion 3: diet and avoid preferences filter as specified, no prefs filters nothing (0.4985ms)
+  AssertionError [ERR_ASSERTION]: FridgyCore.rank must be a function
+  + actual - expected
+  + 'undefined'
+  - 'function'
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+test at fridgy-v2/test/rank.test.js:160:1
+✖ criterion 4: the five discovery fridges are deterministic and the fifth is empty (0.407208ms)
+  AssertionError [ERR_ASSERTION]: FridgyCore.rank must be a function
+  + actual - expected
+  + 'undefined'
+  - 'function'
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+test at fridgy-v2/test/rank.test.js:172:1
+✖ criterion 5: Fridge-Raid Omelette in the top 5 for fridge 1, Garlic Chili Spaghetti in the top 3 for fridge 3 (0.423834ms)
+  AssertionError [ERR_ASSERTION]: FridgyCore.rank must be a function
+  + actual - expected
+  + 'undefined'
+  - 'function'
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+test at fridgy-v2/test/rank.test.js:184:1
+✖ criterion 6: maxMinutes removes longer recipes and no result exceeds it (0.664917ms)
+  AssertionError [ERR_ASSERTION]: FridgyCore.rank must be a function
+  + actual - expected
+  + 'undefined'
+  - 'function'
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+test at fridgy-v2/test/rank.test.js:195:1
+✖ criterion 7: omitted or 45 maxMinutes equals the uncapped ranking; cap is not a score and not in prefs (0.487041ms)
+  AssertionError [ERR_ASSERTION]: FridgyCore.rank must be a function
+  + actual - expected
+  + 'undefined'
+  - 'function'
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

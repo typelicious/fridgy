@@ -76,6 +76,114 @@
     return isSubset(user, ingredient) || isSubset(ingredient, user);
   }
 
+  /*
+   * CORE-002: pure ranker. Matches each fridge item against the recipe
+   * ingredients, scores coverage on non-staple ingredients only, filters by
+   * diet/avoid prefs and an optional time cap, and returns the top ten.
+   *
+   * rank(inventory, prefs, catalog, options) -> [{ id, have, missing,
+   *   staplesAssumed, coverage, minutes }]
+   *
+   *   inventory - [{ name }]
+   *   prefs     - { diet?, avoid?[] }; the time cap is never read from here
+   *   options   - { maxMinutes? }: a filter, never a score
+   *
+   * Order: coverage desc, minutes asc, missing count asc, id asc.
+   */
+  var MAX_RESULTS = 10;
+  var DEFAULT_MAX_MINUTES = 45;
+
+  function itemNames(inventory) {
+    if (!Array.isArray(inventory)) return [];
+    var names = [];
+    for (var i = 0; i < inventory.length; i++) {
+      var item = inventory[i];
+      if (typeof item === 'string') names.push(item);
+      else if (item && typeof item.name === 'string') names.push(item.name);
+    }
+    return names;
+  }
+
+  function availableIn(name, fridgeItems) {
+    for (var i = 0; i < fridgeItems.length; i++) {
+      if (match(fridgeItems[i], name)) return true;
+    }
+    return false;
+  }
+
+  function passesPrefs(recipe, prefs) {
+    var diet = prefs && typeof prefs.diet === 'string' ? prefs.diet : '';
+    if (diet && (recipe.diet || []).indexOf(diet) === -1) return false;
+    var avoid = prefs && Array.isArray(prefs.avoid) ? prefs.avoid : [];
+    for (var i = 0; i < avoid.length; i++) {
+      if ((recipe.avoid || []).indexOf(avoid[i]) !== -1) return false;
+    }
+    return true;
+  }
+
+  function scoreRecipe(recipe, fridgeItems) {
+    var have = [];
+    var missing = [];
+    var staplesAssumed = [];
+    var ingredients = recipe.ingredients || [];
+    for (var i = 0; i < ingredients.length; i++) {
+      var ingredient = ingredients[i];
+      if (ingredient.staple) {
+        staplesAssumed.push(ingredient.name);
+      } else if (availableIn(ingredient.name, fridgeItems)) {
+        have.push(ingredient.name);
+      } else {
+        missing.push(ingredient.name);
+      }
+    }
+    var total = have.length + missing.length;
+    return {
+      have: have,
+      missing: missing,
+      staplesAssumed: staplesAssumed,
+      coverage: total ? have.length / total : 0,
+      minutes: recipe.minutes,
+      id: recipe.id
+    };
+  }
+
+  function compareResults(a, b) {
+    if (a.coverage !== b.coverage) return b.coverage - a.coverage;
+    if (a.minutes !== b.minutes) return a.minutes - b.minutes;
+    if (a.missing.length !== b.missing.length) return a.missing.length - b.missing.length;
+    if (a.id < b.id) return -1;
+    if (a.id > b.id) return 1;
+    return 0;
+  }
+
+  function rank(inventory, prefs, catalog, options) {
+    var recipes = catalog && Array.isArray(catalog.recipes) ? catalog.recipes : [];
+    var fridgeItems = itemNames(inventory);
+    var filter = prefs || {};
+    var maxMinutes = options && typeof options.maxMinutes === 'number' ? options.maxMinutes : DEFAULT_MAX_MINUTES;
+    var ranked = [];
+    for (var i = 0; i < recipes.length; i++) {
+      var recipe = recipes[i];
+      if (recipe.minutes > maxMinutes) continue;
+      if (!passesPrefs(recipe, filter)) continue;
+      var result = scoreRecipe(recipe, fridgeItems);
+      if (!result.have.length) continue;
+      ranked.push(result);
+    }
+    ranked.sort(compareResults);
+    return ranked.slice(0, MAX_RESULTS).map(function (r) {
+      return {
+        id: r.id,
+        have: r.have,
+        missing: r.missing,
+        staplesAssumed: r.staplesAssumed,
+        coverage: r.coverage,
+        minutes: r.minutes
+      };
+    });
+  }
+
   root.FridgyCore = root.FridgyCore || {};
   root.FridgyCore.match = match;
+  root.FridgyCore.rank = rank;
 }(typeof globalThis !== 'undefined' ? globalThis : this));
