@@ -15,6 +15,14 @@ FridgyUI.s2 = (function () {
   var EMPTY_TEXT = 'Nothing matches yet. Try adding staples like eggs, rice or pasta.';
   var HIDDEN_TEXT = 'Your filters hide everything. Change filters.';
   var NOTICE_TEXT = 'Changes here will not be kept on this device.';
+  var TIME_LABEL = 'Time tonight';
+  var TIME_OPTIONS = [45, 30, 15];
+  var TIME_DEFAULT = 45;
+  var TIME_CHECK = '\u2713 ';
+
+  // Session-only (assumption A-12): the chosen time cap is never persisted,
+  // so it lives in this closure and resets to the default on every load.
+  var selectedMinutes = TIME_DEFAULT;
 
   // Display labels for the catalog vocabulary (diet[], avoid[]).
   var DIET_LABELS = { vegan: 'Vegan', vegetarian: 'Vegetarian', pescatarian: 'Pescatarian', meat: 'Meat' };
@@ -69,6 +77,11 @@ FridgyUI.s2 = (function () {
     return parts.join(' \u00b7 ');
   }
 
+  // The state line only mentions time when the cap is below the default.
+  function timeSegment(minutes) {
+    return minutes < TIME_DEFAULT ? 'up to ' + minutes + ' min' : null;
+  }
+
   // rank() returns { id, have[], missing[], staplesAssumed[], coverage,
   // minutes }; the row text needs the recipe name, read from the catalog.
   function namesById() {
@@ -85,18 +98,24 @@ FridgyUI.s2 = (function () {
     var core = (typeof FridgyCore !== 'undefined' && FridgyCore) ? FridgyCore : null;
     var catalog = (typeof FridgyCatalog !== 'undefined' && FridgyCatalog) ? FridgyCatalog : null;
     if (!core || typeof core.rank !== 'function' || !catalog) return [];
-    return core.rank(inventory(ctx), prefs(ctx), catalog) || [];
+    return core.rank(inventory(ctx), prefs(ctx), catalog, { maxMinutes: selectedMinutes }) || [];
   }
 
-  // Every otherwise-matching recipe is hidden by the current filters: rank
-  // without prefs still yields results that the filtered list drops.
+  // Every otherwise-matching recipe is hidden. A diet/avoid filter is the
+  // hide-everything case whenever the fridge itself still matches. A lower
+  // time cap (UI-006) only counts when it drops a result the default cap
+  // would have shown - a fridge that already has no match at the default is
+  // the plain zero-match case (UI-004 criterion 2), not a hidden one.
   function filtersHideAll(ctx) {
-    if (!hasFilters(prefs(ctx))) return false;
     var core = (typeof FridgyCore !== 'undefined' && FridgyCore) ? FridgyCore : null;
     var catalog = (typeof FridgyCatalog !== 'undefined' && FridgyCatalog) ? FridgyCatalog : null;
     if (!core || typeof core.rank !== 'function' || !catalog) return false;
     var unfiltered = core.rank(inventory(ctx), {}, catalog) || [];
-    return unfiltered.length > 0;
+    if (!unfiltered.length) return false;
+    if (hasFilters(prefs(ctx))) return true;
+    if (selectedMinutes >= TIME_DEFAULT) return false;
+    var atDefault = core.rank(inventory(ctx), prefs(ctx), catalog, { maxMinutes: TIME_DEFAULT }) || [];
+    return atDefault.length > 0;
   }
 
   function resultRow(result, names, onOpen) {
@@ -116,15 +135,16 @@ FridgyUI.s2 = (function () {
 
   function screen(ctx, options) {
     var opts = options || {};
+    var timeLabel = opts.timeLabel !== undefined ? opts.timeLabel : timeSegment(selectedMinutes);
     ctx.root.textContent = '';
 
     var header = el('header', 'results-header');
     header.appendChild(el('h1', 'screen-title', 'Tonight'));
 
     // Criterion 1: the state line is always visible and opens Preferences.
-    var line = el('button', 'results-subtitle', stateLine(ctx, opts.timeLabel));
+    var line = el('button', 'results-subtitle', stateLine(ctx, timeLabel));
     line.type = 'button';
-    line.setAttribute('aria-label', stateLine(ctx, opts.timeLabel) + ': edit preferences');
+    line.setAttribute('aria-label', stateLine(ctx, timeLabel) + ': edit preferences');
     line.addEventListener('click', function () {
       openPreferences(ctx, opts);
     });
@@ -182,16 +202,79 @@ FridgyUI.s2 = (function () {
         // Re-rank into the same S2 list the sheet was opened from.
         if (typeof opts.onChange === 'function') opts.onChange();
         screen(ctx, opts);
+        // UI-003's sheet re-renders synchronously after this callback, so
+        // re-attach the time section once that paint has settled.
+        setTimeout(function () { renderTimeSection(ctx, opts); }, 0);
       },
       onClose: function () {
         screen(ctx, opts);
       }
     });
+    // The Preferences sheet is owned by UI-003 and clears ctx.root before it
+    // paints; the time section is appended once the sheet is in place.
+    renderTimeSection(ctx, opts);
   }
 
-  // Criterion 5: one click opens S3; the back action returns to this list.
+  // Find-and-remove any existing time section before adding a fresh one, so
+  // the async re-inject never stacks a duplicate on a sheet that already has
+  // one (UI-003 clears root on its own re-renders, so this is only a guard).
+  function removeTimeSection() {
+    var root = (typeof FridgyApp === 'object' && FridgyApp && FridgyApp.root) ? FridgyApp.root : null;
+    if (!root) return;
+    var node = root.all ? root.all().find(function (el) { return el.getAttribute && el.getAttribute('data-time-chips'); }) : null;
+    if (!node || !node.parentNode || typeof node.parentNode.removeChild !== 'function') return;
+    node.parentNode.removeChild(node);
+  }
+
+  function timeChip(ctx, opts, minutes) {
+    var selected = minutes === selectedMinutes;
+    var chip = el('button', selected ? 'onboarding-chip is-selected' : 'onboarding-chip',
+      (selected ? TIME_CHECK : '') + minutes + ' min');
+    chip.type = 'button';
+    chip.setAttribute('data-time-option', String(minutes));
+    chip.setAttribute('aria-pressed', selected ? 'true' : 'false');
+    chip.addEventListener('click', function () {
+      // Only a different value does anything; the sheet stays open and the
+      // shifted check mark is the feedback. The caller's onChange re-ranks.
+      if (minutes === selectedMinutes) return;
+      selectedMinutes = minutes;
+      if (typeof opts.onChange === 'function') opts.onChange();
+      openPreferences(ctx, opts);
+    });
+    return chip;
+  }
+
+  function renderTimeSection(ctx, opts) {
+    var root = ctx.root;
+    if (!root || !root.appendChild) return;
+    removeTimeSection();
+    var section = el('div', 'results-time');
+    section.setAttribute('data-time-chips', '');
+    var heading = document.createElement('h2');
+    heading.className = 'results-time-title';
+    heading.textContent = TIME_LABEL;
+    section.appendChild(heading);
+    var group = el('div', 'onboarding-chips');
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-label', TIME_LABEL);
+    TIME_OPTIONS.forEach(function (minutes) {
+      group.appendChild(timeChip(ctx, opts, minutes));
+    });
+    section.appendChild(group);
+    root.appendChild(section);
+  }
+
+  // Criterion 5 (UI-006): opening S3 records whether a lower time cap was in
+  // force. MEAS-001 appends the cookLog entry; until it lands this only keeps
+  // the session flag (timeFilter is session-only, never persisted, A-12).
+  function recordTimeFilter(ctx) {
+    ctx.state.timeFilter = selectedMinutes < TIME_DEFAULT;
+  }
+
+  // Criterion 5 (UI-004): one click opens S3; the back action returns here.
   function openRecipe(ctx, result, opts) {
     var ui = (typeof FridgyUI === 'object' && FridgyUI) ? FridgyUI : {};
+    recordTimeFilter(ctx);
     var openS3 = function () {
       if (typeof opts.onOpen === 'function') {
         opts.onOpen(result);
