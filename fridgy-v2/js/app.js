@@ -38,8 +38,9 @@ var FridgyApp = (function () {
   function requestedScreen(state) {
     var name = new URLSearchParams(window.location.search).get('screen');
     if (SCREENS.indexOf(name) !== -1) return name;
-    var ui = (typeof FridgyUI === 'object' && FridgyUI) ? FridgyUI : {};
-    return (!onboardingDone(state) && typeof ui.s0a === 'function') ? 's0a' : 's1';
+    // S0a registers after the shell's first render; ui-onboarding.js draws it
+    // as soon as it loads (its own late hook), so no existence check here.
+    return onboardingDone(state) ? 's1' : 's0a';
   }
 
   // Single entry into the shared store. Until DATA-003 lands js/store.js the

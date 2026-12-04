@@ -507,7 +507,7 @@ async function withPage(viewport, fn) {
     await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
     try {
       const { port } = server.address();
-      await page.goto(`http://127.0.0.1:${port}/index.html`, { waitUntil: 'load' });
+      await page.goto(`http://127.0.0.1:${port}/index.html?screen=s1`, { waitUntil: 'load' });
       await fn(page);
     } finally {
       await new Promise((resolve) => server.close(resolve));
