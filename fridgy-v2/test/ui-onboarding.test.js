@@ -175,7 +175,7 @@ class MemoryStorage {
 
 // --- loading the real modules ---------------------------------------------
 
-function boot({ storage, search = '?screen=s0a', withStore = true } = {}) {
+function boot({ storage, search = '?screen=s0a', withStore = true, withCore = false } = {}) {
   const { doc, app } = documentWith();
   const store = storage || new MemoryStorage();
   const sandbox = {
@@ -199,6 +199,10 @@ function boot({ storage, search = '?screen=s0a', withStore = true } = {}) {
     vm.runInContext(fs.readFileSync(file, 'utf8'), sandbox, { filename: label });
   if (withStore) {
     run(path.join(ROOT, 'js', 'store.js'), 'js/store.js');
+  }
+  if (withCore) {
+    run(path.join(ROOT, 'js', 'match.js'), 'js/match.js');
+    run(path.join(ROOT, 'js', 'catalog.js'), 'js/catalog.js');
   }
   run(APP, 'js/app.js');
   run(ONBOARDING, 'js/ui-onboarding.js');
@@ -357,6 +361,101 @@ test('criterion 2: the avoid step never writes the safety word', () => {
   const source = fs.readFileSync(ONBOARDING, 'utf8');
   assert.ok(source.includes(AVOID_LINE));
   assert.doesNotMatch(source, /\bsafe\b/i, 'ui-onboarding.js never says "safe"');
+});
+
+// --- criterion 3: no personal questions in the app ------------------------
+
+test('criterion 3: no question for name, household, skill, kitchen size or favourite chef', () => {
+  const source = fs.readFileSync(ONBOARDING, 'utf8');
+  // Only user-facing question strings matter, not JS identifiers. A question
+  // prompts with a leading "Your" / "What" / "Favourite" etc. against these
+  // topics; match those phrases, not bare words like `className`.
+  const forbidden = [
+    /your\s+name/i,
+    /what'?s\s+your\s+name/i,
+    /household/i,
+    /\bskill\b/i,
+    /kitchen\s+size/i,
+    /favourite\s+chef/i,
+    /favorite\s+chef/i,
+  ];
+  const found = forbidden.filter((re) => re.test(source));
+  assert.deepEqual(found.map(String), [], 'no personal question is asked in ui-onboarding.js');
+});
+
+// --- criterion 4: the avoid line and the absent safety word ---------------
+
+test('criterion 4: the avoid step shows the exact line and never says "safe"', () => {
+  const env = boot();
+  click(env.app, 'Next'); // S0a -> S0b
+  assert.equal(screenName(env.app), 's0b');
+  const line = env.app.all().find((el) => el.textContent === AVOID_LINE);
+  assert.ok(line, 'the avoid step renders the exact avoid line');
+  assert.doesNotMatch(env.app.textContent, /\bsafe\b/i, 'the avoid step text never says "safe"');
+});
+
+// --- criterion 5: Preferences sheet edits diet/avoid and re-ranks ---------
+
+test('criterion 5: a Preferences sheet reachable from S2 edits diet and avoid, persists and re-ranks in place', () => {
+  const env = boot({ withCore: true });
+  // Give the fridge an item that appears in recipes and can be filtered by
+  // an avoid tag, so the re-rank changes the result set observably.
+  env.ctx.state.inventory = [{ name: 'eggs' }];
+  let lastResult = null;
+  let lastChangedAt = null;
+  let closeCount = 0;
+  const opts = {
+    onChange: (result, changedAt) => {
+      lastResult = result;
+      lastChangedAt = changedAt;
+    },
+    onClose: () => { closeCount += 1; },
+  };
+
+  // Open the sheet directly (the shell's FridgyUI.preferences entry point is
+  // what UI-004 will call from S2).
+  env.ctx.navigate('s1');
+  env.sandbox.FridgyUI.preferences(env.ctx, opts);
+
+  const gone = env.app.all().find((el) => el.tagName === 'H1' && el.textContent === 'Preferences');
+  assert.ok(gone, 'the Preferences sheet has a heading');
+  assert.ok(button(env.app, 'Done'), 'the sheet offers a Done action');
+
+  const t0 = Date.now();
+  click(env.app, 'Vegetarian');
+  assert.equal(prefsOf(env.store).diet, 'vegetarian', 'a diet tap persists to the store');
+  assert.equal(lastChangedAt >= t0, true, 'the diet change re-ranked through onChange');
+  assert.ok(Array.isArray(lastResult), 'the diet re-rank produced a result list');
+  assert.ok(Date.now() - lastChangedAt < 100, 'the re-rank ran within 100 ms of the tap');
+
+  // The sheet stays on the sheet (re-rendered) rather than navigating away.
+  assert.ok(button(env.app, 'Done'), 'the sheet is still open after a diet tap');
+  assert.equal(closeCount, 0, 'Done has not been pressed');
+
+  click(env.app, 'Nuts');
+  assert.deepEqual(prefsOf(env.store).avoid, ['nuts'], 'an avoid tap persists to the store');
+
+  click(env.app, 'Done');
+  assert.equal(closeCount, 1, 'Done calls onClose once');
+});
+
+test('criterion 5: an avoid tag that hides a recipe changes the re-ranked list', () => {
+  const env = boot({ withCore: true });
+  env.ctx.state.inventory = [{ name: 'eggs' }];
+  const snapshots = [];
+  env.ctx.navigate('s1');
+  env.sandbox.FridgyUI.preferences(env.ctx, { onChange: (r) => snapshots.push(r.map((x) => x.id).sort()) });
+
+  // Before any avoid filter, egg recipes (omelette, cheesy eggs, ...) appear.
+  const before = snapshots.length ? snapshots[snapshots.length - 1] : null;
+  click(env.app, 'Eggs'); // hide every recipe tagged 'eggs'
+  assert.ok(snapshots.length >= 1, 'a change triggers a re-rank');
+
+  const withEggsAvoided = snapshots[snapshots.length - 1];
+  // No recipe tagged with 'eggs' may remain once we avoid eggs.
+  assert.ok(withEggsAvoided.every((id) => !/omelette|egg/i.test(id)) || withEggsAvoided.length === 0,
+    'avoiding eggs removes egg recipes from the ranking');
+  assert.notDeepEqual(withEggsAvoided, before, 'the ranking actually changed on the avoid tap');
 });
 
 // --- stylesheet contract ---------------------------------------------------

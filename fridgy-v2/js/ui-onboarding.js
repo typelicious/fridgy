@@ -205,8 +205,92 @@ FridgyUI.onboarding = (function () {
     ctx.root.appendChild(actionsRow(ctx, 's0b'));
   }
 
-  return { s0a: s0a, s0b: s0b };
+  // The Preferences sheet edits the same diet/avoid filters as onboarding,
+  // reachable from S2. UI-004 owns S2 and supplies ``onChange``; UI-003 owns
+  // the sheet itself so the two never touch the same file. A tap flips the
+  // filter, persists it and re-ranks synchronously through FridgyCore.rank,
+  // so the caller can observe the new result list well within 100 ms.
+  function preferences(ctx, options) {
+    var opts = options || {};
+    ctx.root.textContent = '';
+
+    ctx.root.appendChild(heading('Preferences', 'screen-title onboarding-title'));
+
+    var dietHeading = document.createElement('h2');
+    dietHeading.className = 'onboarding-question';
+    dietHeading.textContent = 'Any diet?';
+    ctx.root.appendChild(dietHeading);
+    ctx.root.appendChild(renderPrefsDiet(ctx, opts));
+
+    var avoidHeading = document.createElement('h2');
+    avoidHeading.className = 'onboarding-question';
+    avoidHeading.textContent = 'Avoid';
+    ctx.root.appendChild(avoidHeading);
+    ctx.root.appendChild(paragraph(AVOID_LINE, 'onboarding-avoid-line'));
+    ctx.root.appendChild(renderPrefsAvoid(ctx, opts));
+
+    var done = action('Done', 'btn-primary onboarding-prefs-done');
+    done.addEventListener('click', function () {
+      if (typeof opts.onClose === 'function') opts.onClose();
+    });
+    ctx.root.appendChild(done);
+  }
+
+  function reRank(ctx, opts) {
+    if (typeof opts.onChange !== 'function') return;
+    var changedAt = Date.now();
+    var result = rankNow(ctx);
+    opts.onChange(result, changedAt);
+  }
+
+  // Recompute the ranked list with the current inventory, prefs and catalog.
+  // Falls back to an empty list when ranking is unavailable (e.g. before
+  // CORE-002 or the catalog load), so the sheet still works in isolation.
+  function rankNow(ctx) {
+    if (typeof FridgyCore !== 'undefined' && typeof FridgyCore.rank === 'function') {
+      return FridgyCore.rank(ctx.state.inventory, prefs(ctx), FridgyCatalog);
+    }
+    return [];
+  }
+
+  function renderPrefsDiet(ctx, opts) {
+    var chosen = prefs(ctx).diet;
+    return chipGroup('Diet', DIETS, function (value) {
+      return (value || '') === (chosen || '');
+    }, function (value) {
+      prefs(ctx).diet = value && value !== chosen ? value : '';
+      write(ctx);
+      reRank(ctx, opts);
+      preferences(ctx, opts);
+    });
+  }
+
+  function renderPrefsAvoid(ctx, opts) {
+    var list = prefs(ctx).avoid;
+    return chipGroup('Avoid', AVOIDS, function (value) {
+      return value ? list.indexOf(value) !== -1 : list.length === 0;
+    }, function (value) {
+      var current = prefs(ctx).avoid.slice();
+      if (!value) {
+        prefs(ctx).avoid = [];
+      } else {
+        var index = current.indexOf(value);
+        if (index === -1) current.push(value);
+        else current.splice(index, 1);
+      }
+      prefs(ctx).avoid = current;
+      write(ctx);
+      reRank(ctx, opts);
+      preferences(ctx, opts);
+    });
+  }
+
+  return { s0a: s0a, s0b: s0b, preferences: preferences };
 })();
+
+FridgyUI.preferences = function (ctx, options) {
+  FridgyUI.onboarding.preferences(ctx, options);
+};
 
 FridgyUI.s0a = function (ctx) {
   FridgyUI.onboarding.s0a(ctx);

@@ -79,3 +79,11 @@
   font-size: var(--font-size-small);
   text-decoration: underline;
 }
+
+/* The Preferences sheet (choose a diet and what to avoid, then Done) reuses
+   the onboarding chip and button tokens so the two surfaces feel the same. */
+.onboarding-prefs-done {
+  margin-top: var(--space-4);
+  width: 100%;
+  min-height: var(--onboarding-action-height);
+}
