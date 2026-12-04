@@ -1,0 +1,23 @@
+✔ index.html declares lang, viewport and a CSP with connect-src none (1.048ms)
+✔ index.html contains the core and data marker pairs (0.141541ms)
+✔ core block loads in an isolated context without DOM or storage (0.516875ms)
+✔ data block loads in an isolated context without DOM or storage (0.837041ms)
+✔ index.html loads the v2 scripts in fixed order as classic scripts (0.5335ms)
+✔ index.html links the v2 stylesheets in fixed order (0.151333ms)
+✔ every linked script and stylesheet exists as a file (0.206708ms)
+✔ criterion 0: app.css declares every design token with its exact v2 value (0.652ms)
+✔ criterion 0: no text size below 14px anywhere in the v2 stylesheets (1.338916ms)
+✔ criterion 0: v1 radial-gradient background and emoji hero are absent (0.366834ms)
+✔ criterion 1: content is at most 560px wide (1175.610667ms)
+✔ criterion 1: every screen has no horizontal scroll at 320px (329.817542ms)
+✔ criterion 2: every interactive element is at least 44x44 CSS px (283.125583ms)
+✔ screen harness runs without page errors or missing resources (203.6675ms)
+✔ harness.css is an empty style frame loaded after every core sheet (0.2315ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2122.266709

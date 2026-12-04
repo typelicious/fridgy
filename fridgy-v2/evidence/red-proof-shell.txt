@@ -1,0 +1,67 @@
+# UI-001 red proof @ base 09be8e51905e2880edf913cb66065fa524b50b54 (test + harness only copied in; app.css/app.js at base)
+✖ criterion 0: app.css declares every design token with its exact v2 value (0.746125ms)
+✔ criterion 0: no text size below 14px anywhere in the v2 stylesheets (0.526584ms)
+✔ criterion 0: v1 radial-gradient background and emoji hero are absent (0.8745ms)
+✖ criterion 1: content is at most 560px wide (400.369292ms)
+✔ criterion 1: every screen has no horizontal scroll at 320px (276.508792ms)
+✖ criterion 2: every interactive element is at least 44x44 CSS px (210.043916ms)
+✔ screen harness runs without page errors or missing resources (206.37675ms)
+✔ harness.css is an empty style frame loaded after every core sheet (0.219625ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 5
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1211.506709
+
+✖ failing tests:
+
+test at test/shell.test.js:84:1
+✖ criterion 0: app.css declares every design token with its exact v2 value (0.746125ms)
+  AssertionError [ERR_ASSERTION]: missing custom property --color-bg
+      at TestContext.<anonymous> (/private/tmp/ui001-red/fridgy-v2/test/shell.test.js:87:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/shell.test.js:238:1
+✖ criterion 1: content is at most 560px wide (400.369292ms)
+  AssertionError [ERR_ASSERTION]: content is 1264px wide on a 1280px viewport
+      at /private/tmp/ui001-red/fridgy-v2/test/shell.test.js:244:12
+      at async withPage (/private/tmp/ui001-red/fridgy-v2/test/shell.test.js:217:5)
+      at async TestContext.<anonymous> (/private/tmp/ui001-red/fridgy-v2/test/shell.test.js:239:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/shell.test.js:263:1
+✖ criterion 2: every interactive element is at least 44x44 CSS px (210.043916ms)
+  AssertionError [ERR_ASSERTION]: s0a: button.btn-primary is 43.42px wide
+      at /private/tmp/ui001-red/fridgy-v2/test/shell.test.js:272:16
+      at async withPage (/private/tmp/ui001-red/fridgy-v2/test/shell.test.js:217:5)
+      at async TestContext.<anonymous> (/private/tmp/ui001-red/fridgy-v2/test/shell.test.js:264:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

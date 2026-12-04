@@ -1,0 +1,24 @@
+# UI-001 green proof: node --test fridgy-v2/test/ in the UI-001 worktree
+✔ index.html declares lang, viewport and a CSP with connect-src none (1.0945ms)
+✔ index.html contains the core and data marker pairs (0.138417ms)
+✔ core block loads in an isolated context without DOM or storage (0.520583ms)
+✔ data block loads in an isolated context without DOM or storage (0.715583ms)
+✔ index.html loads the v2 scripts in fixed order as classic scripts (0.500083ms)
+✔ index.html links the v2 stylesheets in fixed order (0.139542ms)
+✔ every linked script and stylesheet exists as a file (0.1975ms)
+✔ criterion 0: app.css declares every design token with its exact v2 value (0.667834ms)
+✔ criterion 0: no text size below 14px anywhere in the v2 stylesheets (1.780208ms)
+✔ criterion 0: v1 radial-gradient background and emoji hero are absent (0.417875ms)
+✔ criterion 1: content is at most 560px wide (352.342541ms)
+✔ criterion 1: every screen has no horizontal scroll at 320px (281.342959ms)
+✔ criterion 2: every interactive element is at least 44x44 CSS px (269.33525ms)
+✔ screen harness runs without page errors or missing resources (209.266166ms)
+✔ harness.css is an empty style frame loaded after every core sheet (0.237666ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1258.283959
