@@ -1,6 +1,8 @@
 'use strict';
 
-// UI-004, acceptance criteria 0-2 of lane-ui-004 (indices as in the sequence).
+// UI-004, acceptance criteria 0-2 and 3-5 of lane-ui-004 (indices as in the
+// sequence): the filters-hide-everything message, the storage notice and
+// opening/returning from S3 are asserted here one by one.
 // The module under test is js/ui-results.js loaded through the real shell
 // (js/app.js) into a node:vm context with a minimal DOM and a test-double
 // localStorage, next to the real store, catalog, matcher and Preferences
@@ -294,31 +296,7 @@ test('criterion 2: with matches and no filters the empty hint is absent', () => 
     'no zero-match hint is painted over a non-empty list');
 });
 
-// --- supporting checks that protect the three criteria (other UI-004 rows) --
-
-test('filters that hide every match offer the Preferences sheet, not the S1 hint', () => {
-  // With bread alone the unfiltered list is gluten; no-gluten is the only
-  // filter, so every match drops while the fridge itself still matches.
-  const filters = { diet: '', avoid: ['gluten'] };
-  const setup = boot({ storage: new MemoryStorage() });
-  const catalog = setup.sandbox.FridgyCatalog;
-  const unfiltered = setup.sandbox.FridgyCore.rank(['bread'], {}, catalog);
-  assert.ok(unfiltered.length > 0, 'the fridge has matches before filtering');
-  for (const result of unfiltered) {
-    const recipe = catalog.recipes.find((r) => r.id === result.id);
-    assert.ok(recipe.avoid.indexOf('gluten') !== -1, `${result.id} contains gluten`);
-  }
-
-  const env = boot({ storage: new MemoryStorage({ [STORAGE_KEY]: record({ inventory: ['bread'], prefs: filters }) }) });
-  assert.equal(rows(env.app).length, 0, 'the filters hide everything');
-  const text = env.app.textContent;
-  assert.ok(text.includes(HIDDEN_TEXT), 'the hide-everything message is shown');
-  assert.ok(!text.includes(EMPTY_TEXT), 'the plain zero-match hint is not shown');
-  const change = env.app.all().find((el) => /\bresults-change-filters\b/.test(el.className));
-  assert.ok(change && change.tagName === 'BUTTON', 'one button opens Preferences');
-  change.click();
-  assert.ok(button(env.app, 'Done'), 'the Preferences sheet (UI-003) is open');
-});
+// --- supporting check shared by criteria 0-2 ------------------------------
 
 test('the state line opens Preferences; Done returns to the S2 list', () => {
   const env = boot({ storage: new MemoryStorage({ [STORAGE_KEY]: record({ inventory: FRIDGE }) }) });
@@ -329,7 +307,58 @@ test('the state line opens Preferences; Done returns to the S2 list', () => {
   assert.ok(stateLineOf(env.app), 'the list is painted again with its state line');
 });
 
-test('a memory or readonly store shows a one-line notice that data will not be kept', () => {
+// --- criterion 3: filters hide everything -------------------------------
+
+test('criterion 3: when prefs hide every match the line is shown with one button to Preferences', () => {
+  // Spaghetti alone matches only pasta; a no-gluten filter drops all of it
+  // while the fridge itself still matches.
+  const filters = { diet: '', avoid: ['gluten'] };
+  const setup = boot({ storage: new MemoryStorage() });
+  const catalog = setup.sandbox.FridgyCatalog;
+  const inv = [{ name: 'spaghetti', source: 'manual' }];
+  assert.ok(setup.sandbox.FridgyCore.rank(inv, {}, catalog).length > 0, 'the fridge matches before filtering');
+  assert.equal(setup.sandbox.FridgyCore.rank(inv, filters, catalog).length, 0, 'the filter hides every match');
+
+  const env = boot({ storage: new MemoryStorage({ [STORAGE_KEY]: record({ inventory: ['spaghetti'], prefs: filters }) }) });
+  assert.equal(rows(env.app).length, 0, 'the filters hide everything');
+  const text = env.app.textContent;
+  assert.ok(text.includes(HIDDEN_TEXT), 'the hide-everything message is shown');
+  assert.ok(!text.includes(EMPTY_TEXT), 'the plain zero-match hint is not shown');
+
+  // Exactly one extra button past the state line, and it opens Preferences.
+  const extras = buttons(env.app).filter((el) => el !== stateLineOf(env.app));
+  assert.equal(extras.length, 1, 'exactly one button is offered');
+  assert.match(extras[0].className, /\bresults-change-filters\b/, 'that button is the one to Preferences');
+  extras[0].click();
+  assert.ok(button(env.app, 'Done'), 'the Preferences sheet (UI-003) is open');
+});
+
+// --- criterion 5: row opens S3, back returns to the same list -----------
+
+test('criterion 5: opening a row navigates to S3 in one click; back returns to the same list', () => {
+  const env = boot({ storage: new MemoryStorage({ [STORAGE_KEY]: record({ inventory: FRIDGE }) }) });
+  const before = rows(env.app).map((r) => r.getAttribute('data-recipe-id'));
+  let openOptions = null;
+  // UI-005 owns S3; a stand-in that only keeps the options it is handed.
+  env.sandbox.FridgyUI.s3 = (ctx, options) => { openOptions = options; };
+
+  const first = rows(env.app)[0];
+  first.click();
+  assert.ok(openOptions, 'one click opens S3');
+  assert.equal(openOptions.recipe.id, first.getAttribute('data-recipe-id'), 'S3 receives the chosen recipe');
+
+  // S3's back action draws S2 again; the same recipes come back in order.
+  openOptions.back();
+  assert.equal(env.app.dataset.screen, 's2', 'back lands on S2');
+  const after = rows(env.app).map((r) => r.getAttribute('data-recipe-id'));
+  assert.deepEqual(after, before, 'the same list is restored');
+});
+
+// --- criterion 4: storage that will not keep data says so ----------------
+
+test('criterion 4: a memory or readonly store shows a one-line notice that data will not be kept', () => {
+  const noticeOf = (app) => app.all().filter((el) => /\bresults-notice\b/.test(el.className));
+
   // A throwing storage makes store.status 'memory' at load time.
   const blocked = {
     getItem() { throw new Error('blocked'); },
@@ -339,27 +368,20 @@ test('a memory or readonly store shows a one-line notice that data will not be k
   const memory = boot({ storage: blocked });
   assert.equal(memory.sandbox.FridgyStore.status, 'memory');
   assert.equal(memory.app.dataset.screen, 's2');
-  assert.ok(/will not be kept/.test(memory.app.textContent), 'the not-kept notice is shown for memory');
+  const memoryNotice = noticeOf(memory.app);
+  assert.equal(memoryNotice.length, 1, 'exactly one notice line for memory');
+  assert.match(memoryNotice[0].textContent, /will not be kept/, 'the memory notice says data is not kept');
 
   const readonly = boot({
     storage: new MemoryStorage({ [STORAGE_KEY]: JSON.stringify({ schemaVersion: 99 }) }),
   });
   assert.equal(readonly.sandbox.FridgyStore.status, 'readonly');
-  assert.ok(/will not be kept/.test(readonly.app.textContent), 'the not-kept notice is shown for readonly');
+  const readonlyNotice = noticeOf(readonly.app);
+  assert.equal(readonlyNotice.length, 1, 'exactly one notice line for readonly');
+  assert.match(readonlyNotice[0].textContent, /will not be kept/, 'the readonly notice says data is not kept');
 
   const ok = boot({ storage: new MemoryStorage({ [STORAGE_KEY]: record({ inventory: FRIDGE }) }) });
-  assert.ok(!/will not be kept/.test(ok.app.textContent), 'a healthy store shows no notice');
-});
-
-test('opening a row navigates to S3 in one click and back returns to the list', () => {
-  const env = boot({ storage: new MemoryStorage({ [STORAGE_KEY]: record({ inventory: FRIDGE }) }) });
-  const opened = [];
-  const first = rows(env.app)[0];
-  // UI-005 owns S3; record the open request without requiring it yet.
-  env.sandbox.FridgyUI.s3 = (ctx, options) => { opened.push(options.recipe); };
-  first.click();
-  assert.equal(opened.length, 1, 'one click opens S3');
-  assert.equal(opened[0].id, first.getAttribute('data-recipe-id'), 'S3 receives the chosen recipe');
+  assert.equal(noticeOf(ok.app).length, 0, 'a healthy store shows no notice');
 });
 
 // --- static checks on the stylesheet ------------------------------------
