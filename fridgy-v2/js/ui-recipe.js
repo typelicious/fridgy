@@ -141,8 +141,47 @@ FridgyUI.s3 = (function () {
     ctx.root.appendChild(cooked);
   }
 
+  // MEAS-001 owns the cookLog through js/measure.js (loaded after this file,
+  // so every call is guarded). Opening S3 appends the entry `I cooked this`
+  // answers; a missing module leaves the screen working without a log.
+  function measure() {
+    return (typeof FridgyMeasure === 'object' && FridgyMeasure) ? FridgyMeasure : null;
+  }
+
+  // The options S3 was opened with, so `I cooked this` can draw the screen
+  // again with the same recipe, rank result and back action.
+  var current = null;
+
+  // `I cooked this` answers the open entry; the screen is drawn again so the
+  // answer and its timestamp are in force, then the confirmation is painted.
+  function cookedLocally(ctx, recipe) {
+    var module = measure();
+    if (!module || !current) return;
+    module.cooked(recipe);
+    screen(ctx, current);
+    // The redraw cleared the screen, so the confirmation is painted again.
+    module.paintConfirmation();
+  }
+
   function s3(ctx, options) {
-    screen(ctx, options);
+    var opts = options || {};
+    // S2 opens S3 directly (UI-004): mark the screen so the surfaces that
+    // read it (confirmation, next-visit card) know where they are.
+    if (ctx && ctx.root) ctx.root.dataset.screen = 's3';
+    // S2 opens S3 once; this hop appends the cookLog entry (criterion 0).
+    if (measure()) measure().openRecipe(opts.recipe);
+    current = typeof opts.onCooked === 'function' ? null : opts;
+    if (typeof opts.onCooked === 'function') {
+      screen(ctx, opts);
+    } else {
+      screen(ctx, {
+        recipe: opts.recipe,
+        result: opts.result,
+        back: opts.back,
+        onCooked: function (recipe) { cookedLocally(ctx, recipe); }
+      });
+    }
+    if (measure()) measure().paintConfirmation();
   }
 
   return s3;
