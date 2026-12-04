@@ -1,0 +1,206 @@
+✖ criterion 0: on load the input has focus, a visible label and the e.g. eggs placeholder (1.728208ms)
+✖ criterion 1: pressing Enter adds a chip and clears the field (0.480167ms)
+✖ criterion 1: a duplicate (case-insensitive) is not added and the existing chip is highlighted (0.403959ms)
+✖ criterion 1: the chip appears synchronously (well inside 100 ms) (0.398916ms)
+✖ criterion 2: items shorter than 3 characters are rejected with visible text (0.38375ms)
+✖ criterion 2: the primary button is disabled below 3 items with the correct Add N more (1.022209ms)
+✖ criterion 2: no quantity, expiry or category field exists and just one primary button (0.449459ms)
+✖ criterion 2: chip delete targets are real buttons reachable by keyboard (0.378292ms)
+✖ criterion 2: the inventory survives a reload through the store (0.41975ms)
+✖ criterion 2: a readonly record is never overwritten by adding (0.482083ms)
+✖ criterion 2: S1 also works without js/store.js (memory status) (0.509541ms)
+✖ criterion 2: ui-fridge.css sizes the chip delete control at 44px from the token (0.158917ms)
+✖ evidence: real S1 in Chromium - focus, 100ms chip, targets at 320px (367.590625ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 0
+ℹ fail 13
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 512.563583
+
+✖ failing tests:
+
+test at fridgy-v2/test/ui-fridge.test.js:286:1
+✖ criterion 0: on load the input has focus, a visible label and the e.g. eggs placeholder (1.728208ms)
+  AssertionError [ERR_ASSERTION]: S1 has a text input
+      at TestContext.<anonymous> (/private/tmp/fridgy-red-ui002/fridgy-v2/test/ui-fridge.test.js:289:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at fridgy-v2/test/ui-fridge.test.js:302:1
+✖ criterion 1: pressing Enter adds a chip and clears the field (0.480167ms)
+  TypeError [Error]: Cannot set properties of undefined (setting 'value')
+      at addIngredient (/private/tmp/fridgy-red-ui002/fridgy-v2/test/ui-fridge.test.js:275:15)
+      at TestContext.<anonymous> (/private/tmp/fridgy-red-ui002/fridgy-v2/test/ui-fridge.test.js:304:3)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at fridgy-v2/test/ui-fridge.test.js:312:1
+✖ criterion 1: a duplicate (case-insensitive) is not added and the existing chip is highlighted (0.403959ms)
+  TypeError [Error]: Cannot set properties of undefined (setting 'value')
+      at addIngredient (/private/tmp/fridgy-red-ui002/fridgy-v2/test/ui-fridge.test.js:275:15)
+      at TestContext.<anonymous> (/private/tmp/fridgy-red-ui002/fridgy-v2/test/ui-fridge.test.js:314:3)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at fridgy-v2/test/ui-fridge.test.js:325:1
+✖ criterion 1: the chip appears synchronously (well inside 100 ms) (0.398916ms)
+  TypeError [Error]: Cannot set properties of undefined (setting 'value')
+      at addIngredient (/private/tmp/fridgy-red-ui002/fridgy-v2/test/ui-fridge.test.js:275:15)
+      at TestContext.<anonymous> (/private/tmp/fridgy-red-ui002/fridgy-v2/test/ui-fridge.test.js:327:3)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at fridgy-v2/test/ui-fridge.test.js:335:1
+✖ criterion 2: items shorter than 3 characters are rejected with visible text (0.38375ms)
+  TypeError [Error]: Cannot set properties of undefined (setting 'value')
+      at addIngredient (/private/tmp/fridgy-red-ui002/fridgy-v2/test/ui-fridge.test.js:275:15)
+      at TestContext.<anonymous> (/private/tmp/fridgy-red-ui002/fridgy-v2/test/ui-fridge.test.js:337:3)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at fridgy-v2/test/ui-fridge.test.js:347:1
+✖ criterion 2: the primary button is disabled below 3 items with the correct Add N more (1.022209ms)
+  AssertionError [ERR_ASSERTION]: exactly one primary button
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (/private/tmp/fridgy-red-ui002/fridgy-v2/test/ui-fridge.test.js:352:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at fridgy-v2/test/ui-fridge.test.js:375:1
+✖ criterion 2: no quantity, expiry or category field exists and just one primary button (0.449459ms)
+  TypeError [Error]: Cannot set properties of undefined (setting 'value')
+      at addIngredient (/private/tmp/fridgy-red-ui002/fridgy-v2/test/ui-fridge.test.js:275:15)
+      at TestContext.<anonymous> (/private/tmp/fridgy-red-ui002/fridgy-v2/test/ui-fridge.test.js:377:3)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at fridgy-v2/test/ui-fridge.test.js:386:1
+✖ criterion 2: chip delete targets are real buttons reachable by keyboard (0.378292ms)
+  TypeError [Error]: Cannot set properties of undefined (setting 'value')
+      at addIngredient (/private/tmp/fridgy-red-ui002/fridgy-v2/test/ui-fridge.test.js:275:15)
+      at TestContext.<anonymous> (/private/tmp/fridgy-red-ui002/fridgy-v2/test/ui-fridge.test.js:388:3)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at fridgy-v2/test/ui-fridge.test.js:399:1
+✖ criterion 2: the inventory survives a reload through the store (0.41975ms)
+  TypeError [Error]: Cannot set properties of undefined (setting 'value')
+      at addIngredient (/private/tmp/fridgy-red-ui002/fridgy-v2/test/ui-fridge.test.js:275:15)
+      at TestContext.<anonymous> (/private/tmp/fridgy-red-ui002/fridgy-v2/test/ui-fridge.test.js:402:3)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at fridgy-v2/test/ui-fridge.test.js:413:1
+✖ criterion 2: a readonly record is never overwritten by adding (0.482083ms)
+  TypeError [Error]: Cannot set properties of undefined (setting 'value')
+      at addIngredient (/private/tmp/fridgy-red-ui002/fridgy-v2/test/ui-fridge.test.js:275:15)
+      at TestContext.<anonymous> (/private/tmp/fridgy-red-ui002/fridgy-v2/test/ui-fridge.test.js:417:3)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at fridgy-v2/test/ui-fridge.test.js:423:1
+✖ criterion 2: S1 also works without js/store.js (memory status) (0.509541ms)
+  TypeError [Error]: Cannot set properties of undefined (setting 'value')
+      at addIngredient (/private/tmp/fridgy-red-ui002/fridgy-v2/test/ui-fridge.test.js:275:15)
+      at TestContext.<anonymous> (/private/tmp/fridgy-red-ui002/fridgy-v2/test/ui-fridge.test.js:425:3)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at fridgy-v2/test/ui-fridge.test.js:433:1
+✖ criterion 2: ui-fridge.css sizes the chip delete control at 44px from the token (0.158917ms)
+  AssertionError [ERR_ASSERTION]: .chip-remove rule exists
+      at TestContext.<anonymous> (/private/tmp/fridgy-red-ui002/fridgy-v2/test/ui-fridge.test.js:436:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at fridgy-v2/test/ui-fridge.test.js:515:1
+✖ evidence: real S1 in Chromium - focus, 100ms chip, targets at 320px (367.590625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  '' !== 'ingredient'
+  
+      at /private/tmp/fridgy-red-ui002/fridgy-v2/test/ui-fridge.test.js:518:12
+      at async withPage (/private/tmp/fridgy-red-ui002/fridgy-v2/test/ui-fridge.test.js:506:7)
+      at async TestContext.<anonymous> (/private/tmp/fridgy-red-ui002/fridgy-v2/test/ui-fridge.test.js:516:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: 'ingredient',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit=1
