@@ -157,3 +157,40 @@ test('every fixture name cross-checks against the catalog vocabulary', () => {
     }
   }
 });
+
+// --- Criterion 3 -----------------------------------------------------------
+
+test('recognize.js references none of the network/storage/DOM globals', () => {
+  // A future real adapter could slip in fetch/XHR/beacon, storage or DOM
+  // access; the simulated module must never reference any of them.
+  for (const token of ['fetch', 'XMLHttpRequest', 'sendBeacon', 'localStorage', 'document', 'window']) {
+    assert.doesNotMatch(SOURCE, new RegExp(`\\b${token}\\b`), `recognize.js references ${token}`);
+  }
+});
+
+// --- Criterion 4 -----------------------------------------------------------
+
+test('consume() rejects a result with simulated:false with a visible notice', () => {
+  const mod = loadRecognition();
+  const rejected = mod.consume({ schemaVersion: 1, simulated: false, items: [{ name: 'eggs' }] });
+  assert.equal(rejected.ok, false);
+  assert.equal(typeof rejected.notice, 'string');
+  assert.ok(rejected.notice.length > 0, 'rejection must carry a visible notice');
+});
+
+test('consume() rejects an unknown schemaVersion with a visible notice', () => {
+  const mod = loadRecognition();
+  const rejected = mod.consume({ schemaVersion: 99, simulated: true, items: [{ name: 'eggs' }] });
+  assert.equal(rejected.ok, false);
+  assert.equal(typeof rejected.notice, 'string');
+  assert.ok(rejected.notice.length > 0, 'rejection must carry a visible notice');
+});
+
+test('consume() accepts a valid simulated v1 result', () => {
+  const mod = loadRecognition();
+  const result = mod.recognize({ sampleId: 'fridge-door' });
+  const accepted = mod.consume(result);
+  assert.equal(accepted.ok, true);
+  assert.equal(accepted.result.schemaVersion, 1);
+  assert.equal(accepted.result.simulated, true);
+});

@@ -25,6 +25,7 @@ var FridgyRecognize = (function () {
   };
 
   var DEFAULT_FIXTURE = 'salad-drawer';
+  var NOTICE_UNRECOGNIZED = 'Recognition is unavailable. Please add your items by hand.';
 
   // The chosen photo is described by a sample id only. File names, sizes and
   // image bytes are never read, so nothing identifies the user.
@@ -54,9 +55,31 @@ var FridgyRecognize = (function () {
     };
   }
 
+  /**
+   * Validate a recognition result before the UI may show it. A future real
+   * adapter is not allowed to slip in unlabeled: only a result that declares
+   * the known schema version and `simulated: true` is accepted. Anything else
+   * is rejected with a visible notice instead of a list of items.
+   * @param {*} result the adapter result to validate.
+   * @returns {{ok: true, result: *} | {ok: false, notice: string}}
+   */
+  function consume(result) {
+    if (result === null || typeof result !== 'object') {
+      return { ok: false, notice: NOTICE_UNRECOGNIZED };
+    }
+    if (result.schemaVersion !== SCHEMA_VERSION) {
+      return { ok: false, notice: NOTICE_UNRECOGNIZED };
+    }
+    if (result.simulated !== true) {
+      return { ok: false, notice: NOTICE_UNRECOGNIZED };
+    }
+    return { ok: true, result: result };
+  }
+
   return {
     schemaVersion: SCHEMA_VERSION,
     fixtures: FIXTURES,
     recognize: recognize,
+    consume: consume,
   };
 }());
