@@ -1,0 +1,17 @@
+# CORE-002 green proof @ unit/core-002 (rank.test.js + js/match.js with rank); exit 0
+✔ criterion 0: at most 10 recipes, >= 1 matched non-staple, sorted by coverage, minutes, missing, id (10.199708ms)
+✔ criterion 1: each result carries have, missing, staplesAssumed, coverage and minutes (2.73325ms)
+✔ criterion 2: no hype or random value is used anywhere in the core block (0.191ms)
+✔ criterion 3: diet and avoid preferences filter as specified, no prefs filters nothing (8.155625ms)
+✔ criterion 4: the five discovery fridges are deterministic and the fifth is empty (672.835417ms)
+✔ criterion 5: Fridge-Raid Omelette in the top 5 for fridge 1, Garlic Chili Spaghetti in the top 3 for fridge 3 (7.868542ms)
+✔ criterion 6: maxMinutes removes longer recipes and no result exceeds it (12.015292ms)
+✔ criterion 7: omitted or 45 maxMinutes equals the uncapped ranking; cap is not a score and not in prefs (39.514709ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 880.117708
