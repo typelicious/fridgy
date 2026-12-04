@@ -9,6 +9,20 @@
 //      finer than a day (tested by a regex over fixtures).
 //   2. `Delete my data` asks for confirmation, then calls `store.reset()`;
 //      after it the stats view shows zeros.
+//   3. A test intercepting `fetch`, `XMLHttpRequest`, `sendBeacon` and image
+//      loads shows zero network requests across a full session; the CSP
+//      blocks `connect-src`.
+//   4. One plain-language privacy sentence is visible in the app:
+//      `Everything stays on this device unless you copy it.`
+//   5. The summary may carry the additive optional fields
+//      `opensWithTimeFilter` and `summaryVersion` stays 1; it contains no
+//      ingredient, recipe id, preference value (diet or avoid) or
+//      health-related field.
+//   6. No health data exists to export: no storage key or summary field
+//      relates to ADHD or any health condition.
+//   7. The stats export contains the `recognitionStats` totals as optional
+//      fields (`summaryVersion` stays 1); `Delete all data` removes them; a
+//      scan of the export finds no photo, file name or image data.
 //
 // js/measure.js is loaded through the real shell (js/app.js) with the real
 // store, catalog and screens into a node:vm context with a minimal DOM, like
@@ -34,6 +48,13 @@ const DELETE = 'Delete my data';
 const CONTRACT_BASE = ['summaryVersion', 'appVersion', 'opens', 'yes', 'somethingElse',
   'no', 'notYet', 'unknown', 'windowDays'];
 const CONTRACT_OPTIONAL = ['opensWithTimeFilter'];
+// The additive fields of criteria 5 and 7, beyond the criterion 1 contract.
+const RECOGNITION_OPTIONAL = ['recognitionShown', 'recognitionRemoved', 'recognitionManualAdded'];
+const ALL_OPTIONAL = CONTRACT_OPTIONAL.concat(RECOGNITION_OPTIONAL);
+const INDEX = path.join(ROOT, 'index.html');
+// The modules index.html loads, in load order.
+const MODULES = ['catalog.js', 'match.js', 'store.js', 'recognize.js', 'app.js',
+  'ui-fridge.js', 'ui-onboarding.js', 'ui-results.js', 'ui-recipe.js', 'measure.js'];
 
 // --- minimal DOM (the shape the other screen tests hand the shell) -------
 
@@ -197,14 +218,22 @@ function frozenDate(at) {
 function boot(storage, now, screen = 's3', hash = '#stats', opts = {}) {
   const { doc, app } = documentWith();
   const clipboard = [];
+  // Every outbound channel and every image load is spied on (criterion 3):
+  // a call is recorded, never silently let through.
+  const net = [];
+  const nav = {
+    clipboard: {
+      writeText(text) { clipboard.push(text); return Promise.resolve(); },
+    },
+    sendBeacon(...args) { net.push(['sendBeacon', args]); return true; },
+  };
   const sandbox = {
     document: doc,
     localStorage: storage,
-    navigator: {
-      clipboard: {
-        writeText(text) { clipboard.push(text); return Promise.resolve(); },
-      },
-    },
+    navigator: nav,
+    fetch(...args) { net.push(['fetch', args]); return Promise.reject(new Error('no network')); },
+    XMLHttpRequest: function () { net.push(['XMLHttpRequest', []]); },
+    Image: function () { net.push(['Image', []]); },
     URLSearchParams,
     Object,
     Array,
@@ -221,6 +250,7 @@ function boot(storage, now, screen = 's3', hash = '#stats', opts = {}) {
   sandbox.window = {
     location: { search: query, hash },
     addEventListener() {},
+    fetch: sandbox.fetch,
   };
   sandbox.globalThis = sandbox;
   vm.createContext(sandbox);
@@ -249,6 +279,7 @@ function boot(storage, now, screen = 's3', hash = '#stats', opts = {}) {
     sandbox,
     storage,
     clipboard,
+    net,
   };
 }
 
@@ -468,8 +499,8 @@ test('criterion 1: the copied text has no identifier, health or photo field', ()
     'a derived windowDays is rounded to a whole number');
   assert.match(String(data.windowDays), /^\d+$/, 'windowDays is a whole number');
   for (const key of Object.keys(data)) {
-    assert.ok(CONTRACT_BASE.includes(key) || CONTRACT_OPTIONAL.includes(key) ||
-      /^recognition(Shown|Removed|ManualAdded)$/.test(key), `field ${key} is in the contract`);
+    assert.ok(CONTRACT_BASE.includes(key) || ALL_OPTIONAL.includes(key),
+      `field ${key} is in the contract`);
     assert.doesNotMatch(key, /id$|uuid|user|session|device|adhd|health|photo|file|image/i, 'no such field');
   }
   assert.equal(typeof data.appVersion, 'string', 'appVersion is the app version, not a device id');
@@ -554,4 +585,259 @@ test('criterion 2: a failing store.reset() does not claim the data is gone', () 
   button(env.app, 'Delete everything').click();
   assert.ok(storage.record(), 'the record is still in storage');
   assert.ok(viewCounts(env.app).opens > 0, 'the view still shows the data it has');
+});
+
+// --- criterion 3: zero network requests, CSP blocks connect-src -----------
+
+// The CSS links and scripts index.html carries, read from the file itself.
+function assetRefs(file) {
+  const html = fs.readFileSync(file, 'utf8');
+  return {
+    scripts: [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map((m) => m[1]),
+    styles: [...html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"/g)].map((m) => m[1]),
+  };
+}
+
+test('criterion 3: the shipped CSP blocks connect-src', () => {
+  const html = fs.readFileSync(INDEX, 'utf8');
+  // A meta CSP delivered through http-equiv is honoured by browsers.
+  const csp = html.match(/<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]+)"/i);
+  assert.ok(csp, 'fridgy-v2/index.html has a CSP meta tag');
+  const directive = csp[1].match(/(?:^|;)\s*connect-src\s+([^;]+)/);
+  assert.ok(directive, 'the CSP names connect-src');
+  assert.equal(directive[1].trim(), "'none'", 'connect-src is none');
+  assert.doesNotMatch(csp[1], /unsafe-eval/, 'no unsafe-eval');
+});
+
+test('criterion 3: zero network requests across a full session', () => {
+  const at = Date.now();
+  const storage = new MemoryStorage({
+    [STORAGE_KEY]: seedRecord({
+      cookLog: [
+        { recipeId: 'eggplant-tomato-bake', openedAt: at - HOUR },
+        ...mixedLog(at),
+      ],
+      recognitionStats: { shown: 4, removed: 1, manualAdded: 2 },
+    }),
+  });
+  const env = boot(storage, at, 's1', '');
+  assert.equal(env.app.dataset.screen, 's1', 'the session starts on S1');
+
+  // S1: the next-visit card, an answer, typing an ingredient, ranking.
+  const card = byClass(env.app, 'cook-prompt')[0];
+  assert.ok(card, 'the next-visit card is shown');
+  button(card, 'Yes').click();
+  const add = button(env.app, 'Add');
+  if (add) add.click();
+  const rank = button(env.app, 'What can I cook?');
+  if (rank) rank.click();
+
+  // S2 -> S3 -> `I cooked this`, the photo flow and the stats view.
+  env.ctx.navigate('s2');
+  const row = byClass(env.app, 'results-row')[0];
+  assert.ok(row, 'S2 lists a recipe');
+  row.click();
+  assert.equal(env.app.dataset.screen, 's3', 'the row opens S3');
+  button(env.app, 'I cooked this').click();
+  env.ctx.navigate('s1');
+
+  // stats: another boot on the same storage, as the fragment load the user
+  // opens; copy and delete run through it.
+  const stats = boot(storage, at);
+  assert.equal(stats.app.dataset.screen, 'stats');
+  button(stats.app, COPY).click();
+  button(stats.app, DELETE).click();
+  button(stats.app, 'Delete everything').click();
+
+  assert.deepEqual(env.net, [], 'the flow issued no network request');
+  assert.deepEqual(stats.net, [], 'the stats view issued no network request');
+
+  // No module the page ships reaches for the network by code either.
+  for (const name of MODULES) {
+    const source = fs.readFileSync(JS(name), 'utf8');
+    for (const token of ['fetch(', 'XMLHttpRequest', 'sendBeacon', 'new Image', 'WebSocket',
+      'EventSource', 'navigator.connection.send']) {
+      assert.ok(!source.includes(token), `js/${name} does not use ${token}`);
+    }
+  }
+});
+
+// --- criterion 4: the privacy sentence -----------------------------------
+
+test('criterion 4: the privacy sentence is visible in the app', () => {
+  const at = Date.now();
+  const env = boot(new MemoryStorage({ [STORAGE_KEY]: seedRecord({ cookLog: mixedLog(at) }) }), at);
+  const privacy = byClass(env.app, 'stats-privacy')[0];
+  assert.ok(privacy, 'the sentence is drawn on the stats view');
+  assert.equal(privacy.textContent.trim(),
+    'Everything stays on this device unless you copy it.', 'exact wording');
+  assert.equal(env.measure.privacyLine,
+    'Everything stays on this device unless you copy it.', 'the module exports the same line');
+});
+
+// --- criterion 5: additive optional fields, nothing personal -------------
+
+test('criterion 5: opensWithTimeFilter is additive and summaryVersion stays 1', () => {
+  const at = Date.now();
+  const log = [
+    { recipeId: 'tofu-curry', openedAt: at - 5 * HOUR, answer: 'yes', answeredAt: at - 5 * HOUR, timeFilter: true },
+    { recipeId: 'miso-soup-noodles', openedAt: at - 4 * HOUR, answer: 'yes', answeredAt: at - 4 * HOUR, timeFilter: false },
+    { recipeId: 'hummus-plate', openedAt: at - 3 * HOUR, answer: 'no', answeredAt: at - 3 * HOUR },
+  ];
+  const env = boot(new MemoryStorage({ [STORAGE_KEY]: seedRecord({ cookLog: log }) }), at);
+  const data = env.measure.summary(at);
+  assert.equal(data.opensWithTimeFilter, 1, 'only entries with timeFilter true are counted');
+  assert.equal(data.summaryVersion, 1, 'summaryVersion stays 1');
+  const base = {};
+  for (const key of CONTRACT_BASE) base[key] = data[key];
+  assert.deepEqual(Object.keys(data).sort(), CONTRACT_BASE.concat(['opensWithTimeFilter']).sort(),
+    'time filter is the only additive field here; nothing personal rides along');
+
+  // A stored record carrying preferences and a schema field is aggregated to
+  // counts only: the summary never hands a preference value back.
+  const seeded = {
+    schemaVersion: 1,
+    inventory: [{ name: 'cherry tomatoes', source: 'manual' }],
+    prefs: { diet: 'vegan', avoid: ['nuts'], onboardingDone: true },
+    cookLog: log,
+  };
+  const withPrefs = boot(new MemoryStorage({ [STORAGE_KEY]: JSON.stringify(seeded) }), at);
+  const text = withPrefs.measure.summaryText(at);
+  assert.equal(withPrefs.measure.summary(at).summaryVersion, 1);
+  assert.doesNotMatch(text, /\bvegan\b|\bnuts\b/, 'no diet or avoid value in the text');
+  assert.doesNotMatch(text, /\bprefs?\b|\bavoid\b|\bdiet\b/i, 'no preference field in the text');
+  assert.doesNotMatch(text, /schemaVersion|inventory|source|manual/i, 'no state field in the text');
+});
+
+test('criterion 5: every summary field is in the contract and none is personal', () => {
+  const at = Date.now();
+  const env = boot(new MemoryStorage({
+    [STORAGE_KEY]: seedRecord({
+      cookLog: mixedLog(at),
+      recognitionStats: { shown: 3, removed: 1, manualAdded: 2 },
+    }),
+  }), at);
+  const data = env.measure.summary(at);
+  const allowed = CONTRACT_BASE.concat(ALL_OPTIONAL);
+  for (const key of Object.keys(data)) {
+    assert.ok(allowed.includes(key), `${key} is a contract field`);
+    assert.doesNotMatch(key,
+      /ingredient|recipe|prefs?|diet|avoid|health|adhd|nutri|age|sex|user|device|photo|file|image|uuid/i,
+      `${key} is not personal`);
+  }
+  const text = env.measure.summaryText(at);
+  const keys = text.trimEnd().split('\n').map((line) => line.split('\t')[0]);
+  for (const key of keys) assert.ok(allowed.includes(key), `copied ${key} is a contract field`);
+});
+
+// --- criterion 6: no health data by design -------------------------------
+
+// Every string literal the shipped modules hold, and every `.v2` storage
+// key. A health question would have to be in one of them.
+function staticStrings() {
+  const out = [];
+  for (const name of MODULES) {
+    const source = fs.readFileSync(JS(name), 'utf8');
+    for (const m of source.matchAll(/'([^'\\\n]{2,})'|"([^"\\\n]{2,})"/g)) {
+      out.push(m[1] || m[2]);
+    }
+    for (const m of source.matchAll(/['"]([a-z0-9._-]+)\.v\d+['"]/gi)) out.push(m[1] + '.v' + m[0].match(/\d+/)[0]);
+  }
+  return out;
+}
+
+const HEALTH = /\badhd\b|\bhealth\b|\bdiagnos|\bmedicat|\bmedication\b|\billness\b|\bdisabilit|\btherapy\b|\bsymptom|\ballerg(?:y|ies)\b/i;
+
+test('criterion 6: no storage key or summary field relates to a health condition', () => {
+  const strings = staticStrings();
+  for (const s of strings) assert.doesNotMatch(s, HEALTH, `no health string: ${s}`);
+  const keys = [...new Set(strings.filter((s) => /\.v\d+$/.test(s)))];
+  assert.deepEqual(keys, ['fridgy.v2'], 'the app stores under one key, fridgy.v2');
+  const data = Object.keys(summaryOf().data);
+  for (const key of data) assert.doesNotMatch(key, HEALTH, `${key} is not health related`);
+  const text = summaryOf().text;
+  assert.doesNotMatch(text, HEALTH, 'the export names no health condition');
+});
+
+function summaryOf() {
+  const at = new Date('2026-12-05T13:47:32.123Z').getTime();
+  const env = boot(new MemoryStorage({
+    [STORAGE_KEY]: seedRecord({ cookLog: mixedLog(at), recognitionStats: { shown: 1, removed: 0, manualAdded: 1 } }),
+  }), at);
+  return { data: env.measure.summary(at), text: env.measure.summaryText(at) };
+}
+
+// --- criterion 7: recognition totals in the export -----------------------
+
+test('criterion 7: the export carries the recognition totals as optional fields', () => {
+  const at = Date.now();
+  const without = boot(new MemoryStorage({ [STORAGE_KEY]: seedRecord({ cookLog: mixedLog(at) }) }), at);
+  const plain = without.measure.summary(at);
+  for (const key of ['recognitionShown', 'recognitionRemoved', 'recognitionManualAdded']) {
+    assert.ok(!(key in plain), `${key} is absent when there is no photo data`);
+  }
+  assert.equal(plain.summaryVersion, 1);
+
+  const env = boot(new MemoryStorage({
+    [STORAGE_KEY]: seedRecord({
+      cookLog: mixedLog(at),
+      recognitionStats: { shown: 4, removed: 1, manualAdded: 2 },
+    }),
+  }), at);
+  const data = env.measure.summary(at);
+  assert.equal(data.recognitionShown, 4);
+  assert.equal(data.recognitionRemoved, 1);
+  assert.equal(data.recognitionManualAdded, 2);
+  assert.equal(data.summaryVersion, 1, 'summaryVersion stays 1 with the recognition fields');
+  const pairs = Object.fromEntries(env.measure.summaryText(at).trimEnd().split('\n')
+    .map((line) => line.split('\t')));
+  assert.equal(pairs.recognitionShown, '4');
+  assert.equal(pairs.recognitionRemoved, '1');
+  assert.equal(pairs.recognitionManualAdded, '2');
+});
+
+test('criterion 7: `Delete everything` removes the recognition totals', () => {
+  const at = Date.now();
+  const storage = new MemoryStorage({
+    [STORAGE_KEY]: seedRecord({
+      cookLog: mixedLog(at),
+      recognitionStats: { shown: 4, removed: 1, manualAdded: 2 },
+    }),
+  });
+  const env = boot(storage, at);
+  assert.equal(env.measure.summary(at).recognitionShown, 4, 'the fixture starts with totals');
+  button(env.app, DELETE).click();
+  button(env.app, 'Delete everything').click();
+  assert.equal(storage.record(), null, 'the record is gone');
+  assert.ok(!('recognitionStats' in env.ctx.state), 'the totals are gone in memory');
+  const data = env.measure.summary(at);
+  for (const key of ['recognitionShown', 'recognitionRemoved', 'recognitionManualAdded']) {
+    assert.ok(!(key in data), `${key} is no longer exported`);
+  }
+});
+
+test('criterion 7: the export holds no photo, file name or image data', () => {
+  const at = Date.now();
+  // A record written by the photo flow as it is stored: counts only. The
+  // test plants a hostile field next to them and checks it never surfaces.
+  const record = {
+    schemaVersion: 1,
+    inventory: [
+      { name: 'eggs', source: 'photo-sim' },
+      { name: 'tomato', source: 'manual' },
+    ],
+    prefs: { diet: '', avoid: [], onboardingDone: true },
+    cookLog: mixedLog(at),
+    recognitionStats: { shown: 4, removed: 1, manualAdded: 2 },
+    photo: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUg',
+    fileName: 'fridge-2026.jpeg',
+    imageData: [137, 80, 78, 71],
+  };
+  const env = boot(new MemoryStorage({ [STORAGE_KEY]: JSON.stringify(record) }), at);
+  button(env.app, COPY).click();
+  const text = env.clipboard[0];
+  assert.doesNotMatch(text, /data:image|base64|iVBOR|\.jpe?g|\.png|fridge-2026/i, 'no image bytes or file name');
+  assert.doesNotMatch(text, /\bphoto\b|\bfileName\b|\bimageData\b/i, 'no photo field or field name');
+  assert.doesNotMatch(text, /photo-sim|eggs|tomato/i, 'no inventory item or its source');
+  assert.doesNotMatch(env.measure.summaryText(at), /\bphoto\b|\bimage\b|\bfile\b/i, 'the summary names no photo');
 });
