@@ -154,6 +154,9 @@ FridgyUI.s1 = (function () {
 
     var highlighted = null;
     var photoItems = [];
+    // UI-007, criterion 6: manual adds since the last photo. Only the count is
+    // kept; the names live in the inventory like any other manual chip.
+    var manualSincePhoto = 0;
 
     function renderChips() {
       var items = inventory(ctx);
@@ -263,6 +266,7 @@ FridgyUI.s1 = (function () {
       }
       clearError();
       items.push({ name: name, source: 'manual' });
+      manualSincePhoto += 1;
       highlighted = null;
       field.value = '';
       write(ctx.state);
@@ -302,7 +306,7 @@ FridgyUI.s1 = (function () {
         ? FridgyRecognize : null;
       // No photo bytes are read. The chosen file supplies only an orientation
       // sample id; recognition is simulated from a static fixture.
-      var meta = { sampleId: 'fridge' };
+      var meta = { sampleId: 'salad-drawer' };
       var result = recognize && recognize.recognize ? recognize.recognize(meta) : null;
       var valid = recognize && recognize.consume ? recognize.consume(result) : null;
       if (!valid || valid.ok !== true) {
@@ -313,8 +317,13 @@ FridgyUI.s1 = (function () {
       }).filter(function (name) {
         return typeof name === 'string' && name.trim().length >= MIN_LENGTH;
       });
-      // Remove any prior recognized items first so a newly chosen photo
-      // replaces the previous list rather than accumulating onto it.
+      // The counts describe the list as it stands from this photo: how many
+      // chips are shown and how many of them are removed.
+      reportPhotoCounts(names.length, photoItems.filter(function (item) {
+        return !item.kept;
+      }).length);
+      // A newly chosen photo replaces the previous list rather than
+      // accumulating onto it: kept prior items leave the inventory first.
       var items = inventory(ctx);
       var kept = photoItems.filter(function (item) { return item.kept; });
       kept.forEach(function (item) {
@@ -330,6 +339,22 @@ FridgyUI.s1 = (function () {
       write(ctx.state);
       renderState();
       field.focus();
+    }
+
+    // Hand counts only to js/measure.js: how many recognized chips the photo
+    // shows, how many are removed and how many items were added by hand since
+    // the previous photo. No photo, file name, size or image data is passed
+    // or stored. MEAS-001 owns that module; while it is absent the hand-off
+    // is a no-op.
+    function reportPhotoCounts(shown, removed) {
+      var counts = {
+        shown: shown,
+        removed: removed,
+        manualAdded: manualSincePhoto
+      };
+      manualSincePhoto = 0;
+      var measure = (typeof FridgyMeasure === 'object' && FridgyMeasure) ? FridgyMeasure : null;
+      if (measure && typeof measure.recordPhoto === 'function') measure.recordPhoto(counts);
     }
 
     field.addEventListener('input', clearError);
