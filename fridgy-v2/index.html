@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Fridgy</title>
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/ui-fridge.css">
+<link rel="stylesheet" href="css/ui-onboarding.css">
+<link rel="stylesheet" href="css/ui-results.css">
+<link rel="stylesheet" href="css/ui-recipe.css">
+</head>
+<body>
+<main id="app"></main>
+<script>
+/* data:start */
+var FridgyData = {
+  storageKey: 'fridgy.v2',
+  schemaVersion: 1
+};
+/* data:end */
+</script>
+<script>
+/* core:start */
+var FridgyCore = {
+  schemaVersion: 1
+};
+/* core:end */
+</script>
+<script src="js/catalog.js"></script>
+<script src="js/match.js"></script>
+<script src="js/store.js"></script>
+<script src="js/recognize.js"></script>
+<script src="js/app.js"></script>
+<script src="js/ui-fridge.js"></script>
+<script src="js/ui-onboarding.js"></script>
+<script src="js/ui-results.js"></script>
+<script src="js/ui-recipe.js"></script>
+<script src="js/measure.js"></script>
+</body>
+</html>
