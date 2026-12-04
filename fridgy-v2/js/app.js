@@ -33,9 +33,14 @@ var FridgyApp = (function () {
     return copy;
   }
 
-  function requestedScreen() {
+  // An explicit ?screen= wins. Otherwise a first-time visitor starts at the
+  // two-step onboarding (when it exists) and a returning one at S1.
+  function requestedScreen(state) {
     var name = new URLSearchParams(window.location.search).get('screen');
-    return SCREENS.indexOf(name) === -1 ? 's1' : name;
+    if (SCREENS.indexOf(name) !== -1) return name;
+    // S0a registers after the shell's first render; ui-onboarding.js draws it
+    // as soon as it loads (its own late hook), so no existence check here.
+    return onboardingDone(state) ? 's1' : 's0a';
   }
 
   // Single entry into the shared store. Until DATA-003 lands js/store.js the
@@ -96,7 +101,7 @@ var FridgyApp = (function () {
       render(root, ctx, name);
     };
 
-    render(root, ctx, requestedScreen());
+    render(root, ctx, requestedScreen(ctx.state));
     document.documentElement.dataset.fridgyShell = 'ready';
     return ctx;
   }

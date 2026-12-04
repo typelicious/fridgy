@@ -534,7 +534,7 @@ test('evidence: a real chosen file is never read and the list appears within 300
     const page = await browser.newPage({ viewport: { width: 360, height: 640 } });
     const requests = [];
     page.on('request', (r) => requests.push(r.url()));
-    await page.goto(`http://127.0.0.1:${port}/index.html`, { waitUntil: 'load' });
+    await page.goto(`http://127.0.0.1:${port}/index.html?screen=s1`, { waitUntil: 'load' });
     const before = requests.length;
 
     // Instrument the input: prove no reader (FileReader/arrayBuffer/text) runs.
