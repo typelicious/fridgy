@@ -279,3 +279,17 @@ h3 {
 .onboarding-question { margin: var(--space-6) 0 var(--space-4); }
 .onboarding-chip { box-shadow: var(--shadow-soft); }
 .onboarding-chips { gap: var(--space-3); }
+
+/* The shared `#app button` rule (specificity 1,0,0) would otherwise win over the
+   class selectors above and turn result rows into centred pills. */
+#app .results-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: var(--space-5);
+  border-radius: var(--radius-card-lg);
+  text-align: left;
+}
+#app .results-name { text-align: left; }
+#app .onboarding-chip { border-radius: var(--radius-pill); }
