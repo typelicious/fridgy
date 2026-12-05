@@ -735,3 +735,23 @@ h1, h2, h3, .screen-title, .onboarding-promise, .onboarding-question { text-wrap
     var(--shadow-cta);
 }
 .fridge-hint { margin: var(--space-4) 0 var(--space-3); }
+
+/* Compact S1: one-line title, the two trust notes live inside the photo tile (they stay separate elements next to
+   it), tighter rhythm, so the main action is visible without scrolling on a typical phone. */
+.screen-title { font-size: 30px; margin-bottom: var(--space-1); }
+.fridge-lead { margin-bottom: var(--space-4); font-size: var(--font-size-small); }
+#app .fridge-photo { padding-bottom: 64px; position: relative; }
+#app .fridge-sim,
+#app .fridge-device {
+  position: relative;
+  margin: 0 0 0 var(--space-5);
+  padding: 0;
+  color: #ffffff;
+  font-size: var(--font-size-small);
+  line-height: 1.3;
+}
+#app .fridge-sim { margin-top: -52px; }
+#app .fridge-device { margin-top: 2px; margin-bottom: var(--space-4); }
+#app .fridge-label { margin-top: var(--space-4); margin-bottom: var(--space-1); }
+#app .chip-list { margin-top: var(--space-3); gap: var(--space-2); }
+.appbar { padding-bottom: 0; }
