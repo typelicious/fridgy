@@ -94,6 +94,19 @@ FridgyUI.s2 = (function () {
     return map;
   }
 
+  // S3 (ui-recipe.js) paints the full recipe: name, ingredients, steps,
+  // diet/avoid tags. rank() only returns the id and the match, so the open
+  // action resolves the whole recipe here by id before handing it to S3.
+  function recipeById() {
+    var map = Object.create(null);
+    var catalog = (typeof FridgyCatalog !== 'undefined' && FridgyCatalog) ? FridgyCatalog : null;
+    var recipes = catalog && Array.isArray(catalog.recipes) ? catalog.recipes : [];
+    recipes.forEach(function (recipe) {
+      map[recipe.id] = recipe;
+    });
+    return map;
+  }
+
   function rankResults(ctx) {
     var core = (typeof FridgyCore !== 'undefined' && FridgyCore) ? FridgyCore : null;
     var catalog = (typeof FridgyCatalog !== 'undefined' && FridgyCatalog) ? FridgyCatalog : null;
@@ -275,12 +288,14 @@ FridgyUI.s2 = (function () {
   function openRecipe(ctx, result, opts) {
     var ui = (typeof FridgyUI === 'object' && FridgyUI) ? FridgyUI : {};
     recordTimeFilter(ctx);
+    var recipes = recipeById();
+    var full = recipes[result.id] || { id: result.id, name: result.id, minutes: result.minutes, diet: [], avoid: [], ingredients: [], steps: [] };
     var openS3 = function () {
       if (typeof opts.onOpen === 'function') {
         opts.onOpen(result);
         return;
       }
-      if (ui.s3) ui.s3(ctx, { recipe: result, back: function () { screen(ctx, opts); } });
+      if (ui.s3) ui.s3(ctx, { recipe: full, result: result, back: function () { screen(ctx, opts); } });
     };
     openS3();
   }
