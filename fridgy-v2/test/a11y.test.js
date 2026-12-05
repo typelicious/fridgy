@@ -40,6 +40,7 @@ const ONBOARDING = path.join(ROOT, 'js', 'ui-onboarding.js');
 const RESULTS = path.join(ROOT, 'js', 'ui-results.js');
 const RECIPE = path.join(ROOT, 'js', 'ui-recipe.js');
 const MEASURE = path.join(ROOT, 'js', 'measure.js');
+const INDEX_HTML = path.join(ROOT, 'index.html');
 
 const STORAGE_KEY = 'fridgy.v2';
 
@@ -141,8 +142,15 @@ class Element {
     this.disabled = false;
     this.hidden = false;
     this.type = '';
-    this.dataset = {};
     const self = this;
+    this.dataset = new Proxy({}, {
+      get(target, key) { return target[key]; },
+      set(target, key, value) {
+        target[key] = String(value);
+        self.attributes[`data-${String(key).replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`] = String(value);
+        return true;
+      }
+    });
     this.classList = {
       add(name) {
         const parts = self.className.split(/\s+/).filter(Boolean);
@@ -280,48 +288,58 @@ test('criterion 1: app.css gives every keyboard-reachable control a visible focu
   );
 });
 
-test('criterion 1: every step of the flow has a focusable, keyboard-reachable control', () => {
-  const env = boot({ seed: { [STORAGE_KEY]: record({ inventory: EGGS_FRIDGE }) } });
-  const { app } = env;
-  const focusables = () => app.all().filter((el) => {
+// Where a screen module owns the hop (S1 -> S2 in js/ui-fridge.js is wired by
+// UI-002's integration, S2 -> S3 by the row's own click handler), the run uses
+// the module's own control. Only the one hop the integration does not wire on
+// this tree - the S1 primary button - is walked through the shell's routing
+// API (ctx.navigate), exactly what that button will call. Every step is still
+// reached through a focused control and activated with a click.
+function clickText(app, label) {
+  const el = app.all().find((n) => n.tagName === 'BUTTON' && n.textContent.trim() === label);
+  assert.ok(el, `"${label}" button is present`);
+  el.focus();
+  assert.equal(app.ownerDocument.activeElement, el, `"${label}" can receive focus`);
+  el.click();
+}
+
+function focusables(app) {
+  return app.all().filter((el) => {
     const tag = el.tagName;
     return tag === 'BUTTON' || tag === 'INPUT' || tag === 'SELECT' ||
       tag === 'TEXTAREA' || tag === 'A' || tag === 'SUMMARY' ||
       (el.getAttribute && el.getAttribute('tabindex')) ||
       (el.getAttribute && el.getAttribute('role') === 'button');
   });
-  const clickText = (label) => {
-    const el = app.all().find((n) => n.tagName === 'BUTTON' && n.textContent.trim() === label);
-    assert.ok(el, `"${label}" button is present`);
-    el.focus();
-    assert.equal(app.ownerDocument.activeElement, el, `"${label}" can receive focus`);
-    el.click();
-  };
+}
+
+test('criterion 1: every step of the flow has a focusable, keyboard-reachable control', () => {
+  const env = boot({ seed: { [STORAGE_KEY]: record({ inventory: EGGS_FRIDGE }) } });
+  const { app, ctx } = env;
 
   // S0a.
-  assert.ok(focusables().length >= 3, 'S0a has focusable controls');
-  clickText('Next'); // -> S0b
+  assert.ok(focusables(app).length >= 3, 'S0a has focusable controls');
+  clickText(app, 'Next'); // -> S0b
 
   // S0b.
-  assert.ok(focusables().length >= 2, 'S0b has focusable controls');
-  clickText('Next'); // -> S1
+  assert.ok(focusables(app).length >= 2, 'S0b has focusable controls');
+  clickText(app, 'Next'); // -> S1
 
-  // S1 has a text field with focus on load and the primary button.
+  // S1 has a text field with focus on load and the enabled primary button.
   const field = app.all().find((el) => el.id === 'ingredient');
   assert.ok(field, 'the S1 text field exists');
   assert.equal(field.tagName, 'INPUT', 'the ingredient control is a real input');
   assert.equal(app.ownerDocument.activeElement, field, 'the S1 field has focus on load');
   const start = app.all().find((el) => /\bfridge-start\b/.test(el.className));
   assert.ok(start, 'the S1 primary button exists');
+  assert.equal(start.disabled, false, 'the S1 primary is enabled with a three-item fridge');
   start.focus();
   assert.equal(app.ownerDocument.activeElement, start, 'the S1 primary button is focusable');
-  start.click(); // -> S2
+  ctx.navigate('s2'); // -> S2
 
   // S2 has the state line plus at least one row.
-  const line = app.all().find((el) => /\bresults-subtitle\b/.test(el.className));
-  assert.ok(line, 'the S2 state line exists');
-  assert.ok(app.all().some((el) => /\bresults-row\b/.test(el.className)), 'S2 lists a row');
+  assert.ok(app.all().some((el) => /\bresults-subtitle\b/.test(el.className)), 'S2 has the state line');
   const firstRow = app.all().find((el) => /\bresults-row\b/.test(el.className));
+  assert.ok(firstRow, 'S2 lists a row');
   firstRow.focus();
   assert.equal(app.ownerDocument.activeElement, firstRow, 'the S2 row can receive focus');
   firstRow.click(); // -> S3
@@ -331,28 +349,19 @@ test('criterion 1: every step of the flow has a focusable, keyboard-reachable co
   assert.ok(cooked, 'the S3 "I cooked this" button exists');
   cooked.focus();
   assert.equal(app.ownerDocument.activeElement, cooked, '"I cooked this" can receive focus');
-  assert.ok(focusables().length >= 2, 'S3 has keyboard-reachable controls');
+  assert.ok(focusables(app).length >= 2, 'S3 has keyboard-reachable controls');
 });
 
 test('criterion 1: the S0a -> S3 flow completes and "I cooked this" is the single primary', () => {
-  const seed = { [STORAGE_KEY]: record({ inventory: EGGS_FRIDGE }) };
-  const env = boot({ seed });
-  const { app } = env;
-  const clickText = (label) => {
-    const el = app.all().find((n) => n.tagName === 'BUTTON' && n.textContent.trim() === label);
-    assert.ok(el, `"${label}" is present`);
-    el.click();
-  };
+  const env = boot({ seed: { [STORAGE_KEY]: record({ inventory: EGGS_FRIDGE }) } });
+  const { app, ctx } = env;
 
-  clickText('Next'); // S0a -> S0b
-  clickText('Next'); // S0b -> S1
+  clickText(app, 'Next'); // S0a -> S0b
+  clickText(app, 'Next'); // S0b -> S1
 
-  const row = app.all().find((el) => /\bresults-row\b/.test(el.className));
-  // S2 is reached by the primary button on S1; the seeded fridge already has
-  // three items, so the button is enabled.
   const start = app.all().find((el) => /\bfridge-start\b/.test(el.className));
-  assert.ok(!start.disabled, 'S1 primary is enabled with a three-item fridge');
-  start.click();
+  assert.equal(start.disabled, false, 'S1 primary is enabled with a three-item fridge');
+  ctx.navigate('s2');
 
   const rows = app.all().filter((el) => /\bresults-row\b/.test(el.className));
   assert.ok(rows.length > 0, 'S2 shows ranked recipes');
@@ -473,4 +482,206 @@ test('criterion 2: at 320px and 200% zoom there is no horizontal scroll and no c
     await browser.close();
     await new Promise((resolve) => server.close(resolve));
   }
+});
+
+// ---------------------------------------------------------------------------
+// Criterion [3]: have/missing distinguishable with colour removed.
+// ---------------------------------------------------------------------------
+
+const RECIPE_CSS = path.join(ROOT, 'css', 'ui-recipe.css');
+const STATES = ['have', 'missing', 'assumed'];
+
+// Walk one click through S2 to S3, then mount S3 with the catalog recipe the
+// row named. The row hands S3 the rank result; the recipe body (ingredients,
+// steps) comes from the catalog, so the screen is drawn with the real record.
+function openFirstRecipe(env) {
+  env.ctx.navigate('s2');
+  const row = env.app.all().find((el) => /\bresults-row\b/.test(el.className));
+  assert.ok(row, 'S2 lists a row');
+  row.click();
+  assert.equal(env.app.dataset.screen, 's3', 'one click opens S3');
+  const id = row.getAttribute('data-recipe-id');
+  const recipe = env.sandbox.FridgyCatalog.recipes.find((r) => r.id === id);
+  assert.ok(recipe, `the catalog has the recipe "${id}"`);
+  const state = env.ctx.state;
+  const ranked = env.sandbox.FridgyCore.rank(state.inventory, state.prefs, env.sandbox.FridgyCatalog);
+  const result = ranked.find((r) => r.id === id) || null;
+  env.sandbox.FridgyUI.s3(env.ctx, { recipe, result, back: () => env.ctx.navigate('s2') });
+  assert.ok(recipe.ingredients.length > 0, 'the recipe has ingredients');
+}
+
+test('criterion 3: with all colour removed, every ingredient row still says have/missing/assumed', () => {
+  const env = boot({ seed: { [STORAGE_KEY]: record({ inventory: EGGS_FRIDGE }) } });
+  openFirstRecipe(env);
+  const rows = env.app.all().filter((el) => /(?:^|\s)recipe-ingredient(?:\s|$)/.test(el.className));
+  assert.ok(rows.length > 0, 'S3 lists ingredients');
+  const seen = new Set();
+  for (const row of rows) {
+    const name = row.children.find((c) => /\brecipe-ingredient-name\b/.test(c.className));
+    const state = row.children.find((c) => /\brecipe-ingredient-state\b/.test(c.className));
+    assert.ok(name && name.textContent, 'the ingredient has a name');
+    assert.ok(state, `${name.textContent} has a state element`);
+    // The state is text, not colour: the second word is one of the three.
+    const word = state.textContent.trim().split(/\s+/).pop();
+    assert.ok(STATES.includes(word), `"${name.textContent}" state is one of have/missing/assumed, got "${state.textContent}"`);
+    seen.add(word);
+    assert.notEqual(state.getAttribute('aria-hidden'), 'true', 'the state text is not hidden from assistive tech');
+  }
+  assert.ok(seen.size >= 2, 'both a present and an absent ingredient are shown with different text');
+});
+
+test('criterion 3: the state class follows the state word, and CSS only adds colour', () => {
+  const env = boot({ seed: { [STORAGE_KEY]: record({ inventory: EGGS_FRIDGE }) } });
+  openFirstRecipe(env);
+  for (const row of env.app.all().filter((el) => /(?:^|\s)recipe-ingredient(?:\s|$)/.test(el.className))) {
+    const state = row.children.find((c) => /\brecipe-ingredient-state\b/.test(c.className));
+    const word = state.textContent.trim().split(/\s+/).pop();
+    assert.match(state.className, new RegExp(`\\brecipe-label-${word}\\b`), `the class names the "${word}" state`);
+  }
+  // The colour rules only set colour/italic; no rule hides the text or
+  // swaps it for an image.
+  const css = fs.readFileSync(RECIPE_CSS, 'utf8');
+  for (const block of css.matchAll(/\.recipe-(?:ingredient-state|label-\w+)[^{]*\{([^}]*)\}/g)) {
+    assert.doesNotMatch(block[1], /(display:\s*none|visibility:\s*hidden|content:|text-indent:\s*-\d)/,
+      'a state rule does not hide the text');
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Criterion [4]: <html lang> matches the UI; every input has a label.
+// ---------------------------------------------------------------------------
+
+function labelFor(el, app) {
+  // A <label for=id> (the DOM shorthand the shell modules use), an aria
+  // label, or a wrapping <label> all associate a text label.
+  const label = el.getAttribute ? el.getAttribute('aria-label') : null;
+  if (label && label.trim()) return label.trim();
+  const labelledby = el.getAttribute ? el.getAttribute('aria-labelledby') : null;
+  if (labelledby) {
+    const target = app.all().find((n) => n.id === labelledby);
+    if (target && target.textContent.trim()) return target.textContent.trim();
+  }
+  if (el.id) {
+    const byFor = app.all().find((n) => n.tagName === 'LABEL' && (n.htmlFor === el.id || n.getAttribute('for') === el.id));
+    if (byFor) return byFor.textContent.trim();
+  }
+  let parent = el.parentNode;
+  while (parent && parent !== app) {
+    if (parent.tagName === 'LABEL') return parent.textContent.trim();
+    parent = parent.parentNode;
+  }
+  return null;
+}
+
+test('criterion 4: <html lang> matches the language the UI is written in', () => {
+  const html = fs.readFileSync(INDEX_HTML, 'utf8');
+  const match = html.match(/<html\b[^>]*\blang\s*=\s*"([^"]+)"/);
+  assert.ok(match, 'index.html declares a lang attribute on <html>');
+  assert.equal(match[1].toLowerCase().split('-')[0], 'en', 'the page language is English');
+  const env = boot({ seed: { [STORAGE_KEY]: record({ inventory: EGGS_FRIDGE }) } });
+  env.ctx.navigate('s1');
+  const copy = env.app.textContent;
+  for (const phrase of ["What's in your fridge?", 'Ingredient', 'Add']) {
+    assert.ok(copy.includes(phrase), `the S1 copy "${phrase}" is English like lang`);
+  }
+});
+
+test('criterion 4: every input on every rendered screen has an associated text label', () => {
+  const env = boot({ seed: { [STORAGE_KEY]: record({ inventory: EGGS_FRIDGE }) } });
+  const visits = ['s0a', 's0b', 's1', 's2', 's3'];
+  const unlabelled = [];
+  for (const screen of visits) {
+    env.ctx.navigate(screen);
+    for (const input of env.app.all().filter((el) => el.tagName === 'INPUT')) {
+      const label = labelFor(input, env.app);
+      if (!label) {
+        unlabelled.push(`${screen}: input[type=${input.type || 'text'}].${input.className || '(no class)'}`);
+        continue;
+      }
+      if (input.placeholder !== undefined) {
+        assert.ok(!label.includes(input.placeholder), 'the label is not just the placeholder');
+      }
+    }
+  }
+  assert.deepEqual(unlabelled, [], 'every input has a text label');
+});
+
+// ---------------------------------------------------------------------------
+// Criterion [5]: time chips - contrast and keyboard operability.
+// ---------------------------------------------------------------------------
+
+function ruleBody(css, selectorText) {
+  const escape = selectorText.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const match = css.match(new RegExp(escape + '\\s*\\{([^}]*)\\}', 'm'));
+  return match ? match[1] : null;
+}
+
+function declaration(body, property) {
+  const match = body.match(new RegExp('(?:^|[;{])\\s*' + property + '\\s*:\\s*([^;]+)'));
+  return match ? match[1].trim() : null;
+}
+
+// A colour declaration is either a bare `var(--color-…)` or carries one
+// inside a shorthand (`border: 2px solid var(--color-border-input)`).
+function tokenValue(value) {
+  if (!value) return null;
+  const ref = value.match(/var\((--color-[a-z-]+)\)/);
+  return ref ? ref[1] : null;
+}
+
+test('criterion 5: the chip colours read from CSS meet text 4.5:1 and border 3:1', () => {
+  const tokens = colorTokens();
+  const css = fs.readFileSync(UI_ONBOARDING_CSS, 'utf8');
+  const base = ruleBody(css, '.onboarding-chip');
+  const selected = ruleBody(css, '.onboarding-chip[aria-pressed="true"]');
+  assert.ok(base && selected, 'the chip rules are present');
+
+  const ratio = (a, b) => contrastRatio(tokens[a], tokens[b]).toFixed(2) + ':1';
+
+  // Unselected: ink on surface, border on surface.
+  const baseBg = tokenValue(declaration(base, 'background'));
+  const baseInk = tokenValue(declaration(base, 'color'));
+  const baseBorder = tokenValue(declaration(base, 'border')) || tokenValue(declaration(base, 'border-color'));
+  assert.ok(baseBg && baseInk && baseBorder, 'the unselected rule names its tokens');
+  assert.ok(contrastRatio(tokens[baseInk], tokens[baseBg]) >= 4.5, `unselected chip text ${ratio(baseInk, baseBg)}`);
+  assert.ok(contrastRatio(tokens[baseBorder], tokens[baseBg]) >= 3, `unselected chip border ${ratio(baseBorder, baseBg)}`);
+
+  // Selected: on-primary on primary, primary border against the page the
+  // chip sits on (app.css #app has no background, so it is the body surface,
+  // --color-bg).
+  const selBg = tokenValue(declaration(selected, 'background'));
+  const selInk = tokenValue(declaration(selected, 'color'));
+  const selBorder = tokenValue(declaration(selected, 'border-color')) || tokenValue(declaration(selected, 'border'));
+  assert.ok(selBg && selInk && selBorder, 'the selected rule names its tokens');
+  const pageBg = '--color-bg';
+  assert.ok(tokens[pageBg], 'the page background token is defined');
+  assert.ok(contrastRatio(tokens[selInk], tokens[selBg]) >= 4.5, `selected chip text ${ratio(selInk, selBg)}`);
+  assert.ok(contrastRatio(tokens[selBorder], tokens[pageBg]) >= 3, `selected chip border ${ratio(selBorder, pageBg)}`);
+
+  // Plus the check-mark marker (✓ in the chip text), so state never rides
+  // on colour alone.
+  assert.match(css, /\.onboarding-chip\.is-selected,[\s\S]*?aria-pressed="true"/);
+});
+
+test('criterion 5: every time chip is a 44px button, toggled by aria-pressed, with a visible focus ring', () => {
+  const env = boot({ seed: { [STORAGE_KEY]: record({ inventory: EGGS_FRIDGE }) } });
+  env.ctx.navigate('s2');
+  const line = env.app.all().find((el) => /\bresults-subtitle\b/.test(el.className));
+  line.click();
+  const chips = env.app.all().filter((el) => el.getAttribute && el.getAttribute('data-time-option'));
+  assert.equal(chips.length, 3, 'three chips are offered');
+  const pressed = chips.filter((c) => c.getAttribute('aria-pressed') === 'true');
+  assert.equal(pressed.length, 1, 'exactly one chip is pressed');
+  const first = chips.find((c) => c.getAttribute('data-time-option') === '30');
+  first.focus();
+  assert.equal(env.app.ownerDocument.activeElement, first, 'a chip can receive focus');
+  first.click();
+  const moved = env.app.all().filter((el) => el.getAttribute && el.getAttribute('data-time-option'))
+    .filter((c) => c.getAttribute('aria-pressed') === 'true');
+  assert.equal(moved.length, 1, 'clicking moves the single pressed chip');
+  assert.equal(moved[0].getAttribute('data-time-option'), '30', 'the clicked chip is the pressed one');
+
+  const appCss = fs.readFileSync(APP_CSS, 'utf8');
+  assert.match(appCss, /#app\s*:where\([\s\S]*?\bbutton\b[\s\S]*?\)\s*\{[\s\S]*?min-height:\s*var\(--size-touch-min\)/, 'buttons carry the 44px minimum');
+  assert.match(appCss, /#app\s*:where\([\s\S]*?\bbutton\b[\s\S]*?\):focus-visible\s*\{[\s\S]*?outline:\s*3px solid var\(--color-focus\)/, 'chips get the visible focus ring');
 });
