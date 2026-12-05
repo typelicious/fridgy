@@ -31,9 +31,35 @@ turns it into something people would actually use. The workshop frame was:
 - Three rounds: find the person, sort features into **Must / Nice / Not now** (at most two Musts), then a prototype and
   a "first 10 seconds" test, finished by a two-minute demo.
 
+The official briefing and the three apps are published by the organizers:
+[start page](https://borghei.github.io/claude-community/workshops/berlin-dec-4/) and
+[repository](https://github.com/borghei/claude-community/tree/HEAD/workshops/berlin-dec-4). The briefing is linked, not
+copied, because the organizers' material carries no license (see [`NOTICE`](NOTICE)).
+
 We picked **Fridgy** ("your AI kitchen co-pilot: tell it what is in your fridge, get dinner"). The prototype had nine
 hard-coded recipes, a ranking by a fixed `hype` number, seven onboarding questions of which two were read, a paywall
 1.2 seconds after the first result, and seven of ten menu items that did nothing.
+
+## Before and after
+
+**Before:** the original v1, a desktop web page (screenshots at 1280 x 800): a seven-step onboarding ("Calibrating
+your Culinary Intelligence Profile™"), then a ten-item sidebar of which seven items do nothing, a fridge that needs
+five hand-typed items with date and category before it reacts, ranking by a fixed "Synergy" number (the long lasagna
+and paella on top although almost nothing of them is in the fridge), and a paywall 1.2 seconds after the first result.
+
+| 1. Onboarding | 2. Home | 3. Results | 4. Paywall |
+|---|---|---|---|
+| <img src="docs/screenshots/before-v1-desktop.png" width="240"> | <img src="docs/screenshots/before-2-home.png" width="240"> | <img src="docs/screenshots/before-3-discover.png" width="240"> | <img src="docs/screenshots/before-4-paywall.png" width="240"> |
+
+**After:** v2 as a mobile app (390 x 844): skippable onboarding, photo-first fridge screen with simulated recognition,
+ranked recipes shown as dots, bottom tab bar.
+
+| 1. Onboarding | 2. Fridge | 3. Photo recognized | 4. Tonight |
+|---|---|---|---|
+| <img src="docs/screenshots/after-1-onboarding.png" width="190"> | <img src="docs/screenshots/after-2-fridge.png" width="190"> | <img src="docs/screenshots/after-3-photo-recognized.png" width="190"> | <img src="docs/screenshots/after-4-tonight.png" width="190"> |
+
+The screenshots were taken with headless Chromium. The "before" images show the organizers' original app and are
+included for comparison only (see [`NOTICE`](NOTICE)).
 
 ## Click through it
 
