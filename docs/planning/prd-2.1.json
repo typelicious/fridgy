@@ -1,0 +1,1109 @@
+{
+  "projectName": "Fridgy v2",
+  "version": "2.1",
+  "status": "draft",
+  "sequence": {
+    "sequence_id": "fridgy-v2",
+    "sequence_type": "build",
+    "methodology": "assay",
+    "autonomy_policy": "unicorn",
+    "session_schedule": "batch",
+    "session_boundary": "batch",
+    "exclusive": [
+      {
+        "surface": "fridgy-v2/index.html",
+        "tasks": [
+          "ARCH-001"
+        ]
+      },
+      {
+        "surface": "fridgy-v2/js/app.js",
+        "tasks": [
+          "UI-001"
+        ]
+      },
+      {
+        "surface": "fridgy-v2/js/catalog.js",
+        "tasks": [
+          "DATA-001",
+          "DATA-002"
+        ]
+      },
+      {
+        "surface": "fridgy-v2/js/match.js",
+        "tasks": [
+          "CORE-001",
+          "CORE-002"
+        ]
+      },
+      {
+        "surface": "fridgy-v2/js/measure.js",
+        "tasks": [
+          "MEAS-001",
+          "MEAS-002"
+        ]
+      },
+      {
+        "surface": "fridgy-v2/js/store.js",
+        "tasks": [
+          "DATA-003"
+        ]
+      },
+      {
+        "surface": "fridgy-v2/js/ui-fridge.js",
+        "tasks": [
+          "UI-002",
+          "UI-007"
+        ]
+      },
+      {
+        "surface": "fridgy-v2/js/ui-onboarding.js",
+        "tasks": [
+          "UI-003"
+        ]
+      },
+      {
+        "surface": "fridgy-v2/js/ui-recipe.js",
+        "tasks": [
+          "UI-005"
+        ]
+      },
+      {
+        "surface": "fridgy-v2/js/ui-results.js",
+        "tasks": [
+          "UI-004",
+          "UI-006"
+        ]
+      },
+      {
+        "surface": "fridgy-v2/js/recognize.js",
+        "tasks": [
+          "REC-001"
+        ]
+      }
+    ],
+    "execution_mode": "",
+    "worktree": "wt",
+    "branch": "feature/fridgy-v2-20261204",
+    "base": "bb6ff90",
+    "state_file": ".skillweave-state.md",
+    "runner_shell": "bash -eo pipefail"
+  },
+  "settings": {
+    "required_capabilities": [
+      "planning",
+      "code_generation",
+      "testing",
+      "review",
+      "research"
+    ]
+  },
+  "objectives": [
+    {
+      "id": "OBJ-1",
+      "description": "A first-time user can state what Fridgy does and reach the ingredient field with at most 2 interactions",
+      "priority": "critical",
+      "success_metrics": [
+        {
+          "metric": "Interactions from cold start to first typed ingredient (onboarding skipped)",
+          "target": "<= 2",
+          "measurement": "TEST-001 scripted run"
+        }
+      ]
+    },
+    {
+      "id": "OBJ-2",
+      "description": "Ingredients entered by name only produce a dinner list ranked by what the user already has, with have/missing per recipe",
+      "priority": "critical",
+      "success_metrics": [
+        {
+          "metric": "Single-letter or substring false matches on the a,b,c,d,e fixture",
+          "target": "0",
+          "measurement": "CORE-001 and CORE-002 tests"
+        },
+        {
+          "metric": "Recipes in a result list longer than the active time chip value",
+          "target": "0",
+          "measurement": "CORE-002 and UI-006 tests"
+        }
+      ]
+    },
+    {
+      "id": "OBJ-3",
+      "description": "The Cooked-rate (recipe opens confirmed as cooked within 24 h / all recipe opens) is measurable on-device without a backend",
+      "priority": "high",
+      "success_metrics": [
+        {
+          "metric": "Cooked-rate instrument present and privacy-preserving",
+          "target": "cookedRate() tested; stats export contains aggregates only; 0 network requests",
+          "measurement": "MEAS-001, MEAS-002, TEST-001"
+        }
+      ]
+    },
+    {
+      "id": "OBJ-4",
+      "description": "Scope stays narrow after the MealCompanion ideas: no feature beyond M1 and M2 enters v2, and no health, reward or voice surface exists",
+      "priority": "high",
+      "success_metrics": [
+        {
+          "metric": "Forbidden surfaces present in the shipped file (points, streak, reward, voice or microphone control, ADHD or lifestyle question, delivery link, runtime generation)",
+          "target": "0",
+          "measurement": "TEST-001 static scan plus UI-003 criteria"
+        }
+      ]
+    },
+    {
+      "id": "OBJ-5",
+      "description": "The user decides which recognized ingredients to use: each chip is kept or removed, and only kept chips count",
+      "priority": "high",
+      "success_metrics": [
+        {
+          "metric": "Forbidden surfaces present in the shipped file (points, streak, reward, voice or microphone control, ADHD or lifestyle question, delivery link, runtime generation)",
+          "target": "0",
+          "measurement": "TEST-001 static scan plus UI-003 criteria"
+        }
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "ARCH-001",
+      "title": "Project skeleton and test harness",
+      "description": "Create the v2 root with a single-file static app shell and a dependency-free test harness. Core logic lives inside marked blocks in index.html so the shipped artifact stays one file; node:test extracts and evaluates those blocks.",
+      "acceptanceCriteria": [
+        "`fridgy-v2/index.html` exists with `<html lang=\"en\">`, a viewport meta tag and a CSP meta tag with `connect-src 'none'`",
+        "index.html contains the marker pairs `/* core:start */ ... /* core:end */` and `/* data:start */ ... /* data:end */`",
+        "`node --test fridgy-v2/test/` exits 0 and runs at least one test that loads the core block from index.html",
+        "No `package.json` runtime `dependencies` entry exists; `git diff` on the v1 `index.html` is empty",
+        "`fridgy-v2/index.html` loads, in fixed order and as classic scripts (no ES-module loader, no build step), `js/catalog.js`, `js/match.js`, `js/store.js`, `js/recognize.js`, `js/app.js`, `js/ui-fridge.js`, `js/ui-onboarding.js`, `js/ui-results.js`, `js/ui-recipe.js`, `js/measure.js` and the matching `css/*.css`; every file exists as a stub so later lanes only modify their own file and never `index.html`"
+      ],
+      "priority": "high",
+      "complexity_points": 2,
+      "type": "infrastructure",
+      "dependsOn": [],
+      "passes": false,
+      "lane": {
+        "must_not_touch": [
+          "index.html"
+        ],
+        "creates": [
+          "fridgy-v2/index.html",
+          "fridgy-v2/js/catalog.js",
+          "fridgy-v2/js/match.js",
+          "fridgy-v2/js/store.js",
+          "fridgy-v2/js/recognize.js",
+          "fridgy-v2/js/app.js",
+          "fridgy-v2/js/ui-fridge.js",
+          "fridgy-v2/js/ui-onboarding.js",
+          "fridgy-v2/js/ui-results.js",
+          "fridgy-v2/js/ui-recipe.js",
+          "fridgy-v2/js/measure.js",
+          "fridgy-v2/css/app.css",
+          "fridgy-v2/css/ui-fridge.css",
+          "fridgy-v2/css/ui-onboarding.css",
+          "fridgy-v2/css/ui-results.css",
+          "fridgy-v2/css/ui-recipe.css"
+        ],
+        "tests": "fridgy-v2/test/harness.test.js"
+      }
+    },
+    {
+      "id": "DATA-001",
+      "title": "Curated recipe catalog with tags",
+      "description": "Replace the 9 hand-picked recipes with at least 30 weeknight recipes. Keep the quick v1 recipes (ids 5-8). Drop recipes over 45 minutes (assumption A-6). Each recipe carries explicit tags; allergen tags are curated, never inferred from ingredient strings.",
+      "acceptanceCriteria": [
+        "Catalog has >= 30 recipes; >= 80% have `minutes` <= 30; none has `minutes` > 45",
+        "Every recipe has `id`, `name`, `minutes`, `diet[]`, `avoid[]`, `ingredients[]` (each `{name, staple}`) and `steps[]` with >= 2 steps; a schema test passes for all recipes",
+        "`diet` values come only from `vegan`, `vegetarian`, `pescatarian`, `meat`; `avoid` values only from `nuts`, `shellfish`, `gluten`, `dairy`, `eggs`",
+        "Salt, pepper, oil and water ingredients are flagged `staple: true`; a recipe has >= 2 non-staple ingredients",
+        "No recipe name or ingredient uses the phrases 'Synergy', 'hype' or 'AI'",
+        "At least 8 recipes have `minutes` <= 15 so the 15-minute time chip is not empty for typical fridges (assumption A-16, unvalidated; RES-001 reports the actual share)"
+      ],
+      "priority": "high",
+      "complexity_points": 8,
+      "type": "task",
+      "dependsOn": [
+        "ARCH-001"
+      ],
+      "passes": false,
+      "lane": {
+        "must_not_touch": [
+          "index.html"
+        ],
+        "tests": "fridgy-v2/test/catalog.test.js",
+        "creates": [
+          "fridgy-v2/js/catalog.js"
+        ]
+      }
+    },
+    {
+      "id": "DATA-002",
+      "title": "Second-pass review of allergen and diet tags",
+      "description": "A reviewer that did not author DATA-001 re-checks every `diet` and `avoid` tag against the ingredient list, because hand tags can be wrong and the cost is real harm (council risk 4).",
+      "acceptanceCriteria": [
+        "A keyword table (nut, almond, walnut, chestnut, peanut; prawn, shrimp, mussel, squid; flour, pasta, bread, couscous; milk, cheese, butter, cream, yoghurt; egg) is checked in a test: every recipe whose ingredients hit a keyword carries the matching `avoid` tag; the test exits 0",
+        "Every recipe tagged `vegan` has no ingredient matching a meat, fish, dairy or egg keyword; every `vegetarian` recipe has no meat or fish keyword",
+        "A written review note lists each tag change with recipe id; if the list is empty the note says so explicitly",
+        "The reviewer identity differs from the DATA-001 author in the evidence record"
+      ],
+      "priority": "high",
+      "complexity_points": 3,
+      "type": "review",
+      "dependsOn": [
+        "DATA-001"
+      ],
+      "passes": false,
+      "lane": {
+        "must_not_touch": [
+          "index.html"
+        ],
+        "tests": "fridgy-v2/test/tags.test.js",
+        "creates": [
+          "fridgy-v2/js/catalog.js"
+        ]
+      }
+    },
+    {
+      "id": "CORE-001",
+      "title": "Whole-token ingredient matching",
+      "description": "Pure function that decides whether a user item matches a recipe ingredient. Replaces the v1 substring test that lets single letters match 20 of 23 ingredients.",
+      "acceptanceCriteria": [
+        "`match(userItem, ingredientName)` lowercases, trims, strips punctuation and singularizes (eggs->egg, tomatoes->tomato) using an explicit exception list",
+        "A user item matches an ingredient only when one token set is a subset of the other and every token has >= 3 characters",
+        "An alias map covers at least: pasta->spaghetti, chilli->chili, chili flakes->chili, cheddar->cheese, yoghurt->yogurt, bare `pepper`->`black pepper`",
+        "Fixture test: the items a,b,c,d,e match zero ingredients in the whole catalog",
+        "Fixture test: `pepper` does not match `bell pepper` or `red pepper`; `cherry tomatoes` matches `tomato`",
+        "Function is pure: no DOM, storage or global state access (test calls it inside node:vm with no globals)"
+      ],
+      "priority": "high",
+      "complexity_points": 5,
+      "type": "feature",
+      "dependsOn": [
+        "ARCH-001"
+      ],
+      "passes": false,
+      "lane": {
+        "must_not_touch": [
+          "index.html"
+        ],
+        "tests": "fridgy-v2/test/match.test.js",
+        "creates": [
+          "fridgy-v2/js/match.js"
+        ]
+      }
+    },
+    {
+      "id": "CORE-002",
+      "title": "Coverage ranking and hard filters",
+      "description": "Pure rank function: coverage first, then minutes. Diet and avoid act as hard exclusions. Staples are excluded from scoring. Output carries have and missing lists for the UI. A session-level time cap `maxMinutes` (15, 30 or 45; default 45) is an additional hard filter.",
+      "acceptanceCriteria": [
+        "`rank(inventory, prefs, catalog)` returns at most 10 recipes with >= 1 matched non-staple ingredient, sorted by coverage (matched/total non-staple) desc, then `minutes` asc, then missing count asc, then `id` asc",
+        "Each result contains `have[]`, `missing[]`, `staplesAssumed[]`, `coverage`, `minutes`",
+        "No `hype` or random value is used anywhere in ranking (grep for `hype` and `Math.random` in the core block returns nothing)",
+        "With prefs.diet = `vegan`, no result has a `diet` value other than `vegan`; with prefs.avoid = [`nuts`], no result has `nuts` in `avoid[]`; with no prefs, no filtering happens",
+        "Replaying the five discovery fridges (eggs/cherry tomatoes/onion/rice/cheddar; eggs/milk/butter/cheese/spinach; pasta/garlic/chilli flakes/olive oil/parsley; chicken breast/yoghurt/lemon/carrots/potatoes; a,b,c,d,e) gives deterministic output, identical across 100 repeated calls; the fifth returns an empty list",
+        "For fridge 1, `Fridge-Raid Omelette` is in the top 5; for fridge 3, `Garlic Chili Spaghetti` is in the top 3",
+        "`rank(inventory, prefs, catalog, {maxMinutes})` returns no recipe with `minutes` > `maxMinutes`; with `maxMinutes` omitted or 45 the result equals the v1-revision ranking for the five discovery fridges",
+        "`maxMinutes` is not part of `prefs`, is never written to storage and no other field is added to the rank output (the time cap is a filter, not a score)"
+      ],
+      "priority": "high",
+      "complexity_points": 5,
+      "type": "feature",
+      "dependsOn": [
+        "CORE-001",
+        "DATA-001"
+      ],
+      "passes": false,
+      "lane": {
+        "must_not_touch": [
+          "index.html"
+        ],
+        "tests": "fridgy-v2/test/rank.test.js",
+        "creates": [
+          "fridgy-v2/js/match.js"
+        ]
+      }
+    },
+    {
+      "id": "RES-001",
+      "title": "Relevance check against 10 real fridge lists",
+      "description": "Before UI polish, replay 10 real fridge lists (owner-supplied, anonymous, ingredient names only) through match and rank, to test council risk 1 (catalog too thin). Needs human input; not autonomously executable.",
+      "acceptanceCriteria": [
+        "`prd/` or the v2 evidence folder holds `relevance-report.md` listing 10 fridge lists (names only, no personal data) and for each the top-3 recipes with coverage",
+        "The report states the share of fridges whose top result has coverage >= 0.6; the 60%-for-8-of-10 bar is recorded as assumption A-9, not as validated",
+        "If fewer than 8 of 10 reach the bar the task result is HOLD with the list of missing ingredients, not a silent pass",
+        "The 10 lists are supplied by the owner or a named participant; the report records who supplied them"
+      ],
+      "priority": "high",
+      "complexity_points": 3,
+      "type": "research",
+      "dependsOn": [
+        "CORE-002",
+        "DATA-002"
+      ],
+      "passes": false,
+      "lane": {
+        "must_not_touch": [
+          "index.html"
+        ],
+        "creates": [
+          "fridgy-v2/evidence/relevance-report.md"
+        ]
+      }
+    },
+    {
+      "id": "DATA-003",
+      "title": "Versioned local storage module",
+      "description": "Single storage module for inventory, prefs and cook log under one key. Falls back to memory when storage is unavailable. Includes reset.",
+      "acceptanceCriteria": [
+        "All reads and writes go through `store.load()` / `store.save()`; grep finds no other `localStorage` access in index.html",
+        "Saved record contains `schemaVersion: 1`; a fixture with `schemaVersion: 1` loads unchanged",
+        "A record with `schemaVersion: 99` or invalid JSON is not overwritten and not thrown; `load()` returns the empty state and sets `store.status = 'readonly'`",
+        "When `localStorage` throws (test double), the app state stays usable in memory and `store.status = 'memory'`",
+        "`store.reset()` removes the `fridgy.v2` key and nothing else",
+        "Ingredient text is limited to 40 characters and the inventory to 30 items at the module boundary",
+        "An inventory item with a missing or unknown `source` is read as `manual`; `source` and the optional `recognitionStats` survive a reload without a `schemaVersion` bump (optional fields only)"
+      ],
+      "priority": "high",
+      "complexity_points": 5,
+      "type": "feature",
+      "dependsOn": [
+        "ARCH-001"
+      ],
+      "passes": false,
+      "lane": {
+        "must_not_touch": [
+          "index.html"
+        ],
+        "tests": "fridgy-v2/test/store.test.js",
+        "creates": [
+          "fridgy-v2/js/store.js"
+        ]
+      },
+      "boundaries": [
+        {
+          "kind": "storage",
+          "data_contract": {
+            "artifact": "localStorage record under the single key `fridgy.v2` (JSON: schemaVersion, inventory[{name, source?: manual|photo-sim}], recognitionStats?{shown, removed, manualAdded}, prefs{diet, avoid[], onboardingDone}, cookLog[{recipeId, openedAt, answer, timeFilter?}])",
+            "versioning": "integer `schemaVersion`, starts at 1; reader accepts <= current; a higher or unparseable version is never overwritten (app falls back to empty in-memory state and shows a notice)",
+            "producer": "app storage module (fridgy-v2/index.html, `store` block)",
+            "consumer": "app UI screens S0-S3, cook-log logic, stats view",
+            "compatibility": "backward compatible within a schemaVersion: new fields are optional only; any incompatible change bumps schemaVersion and ships a migration plus a fixture of the previous version",
+            "subject_kind": "content"
+          }
+        }
+      ]
+    },
+    {
+      "id": "UI-001",
+      "title": "App shell and design tokens",
+      "description": "Single-column mobile-first shell with the v2 token set from design-report.md. No sidebar, banner, paywall or navigation list.",
+      "acceptanceCriteria": [
+        "CSS custom properties exist for every token in design-report.md section 2.1 with the exact v2 values",
+        "Max content width is 560px; at 320px viewport width the document has no horizontal scroll (test with a headless viewport check)",
+        "Every interactive element has a computed min size of 44x44 CSS px",
+        "No text smaller than 14px is used (grep of font-size values <= 13px returns nothing)",
+        "The v1 radial-gradient background and emoji hero are absent"
+      ],
+      "priority": "high",
+      "complexity_points": 3,
+      "type": "feature",
+      "dependsOn": [
+        "ARCH-001"
+      ],
+      "passes": false,
+      "lane": {
+        "must_not_touch": [
+          "index.html"
+        ],
+        "tests": "fridgy-v2/test/shell.test.js",
+        "creates": [
+          "fridgy-v2/js/app.js",
+          "fridgy-v2/css/app.css"
+        ]
+      }
+    },
+    {
+      "id": "UI-002",
+      "title": "Fridge screen (S1): name-only entry (manual path)",
+      "description": "One text field with chips. Enter adds an item. Nothing else is asked. Primary button enabled from 3 items (assumption A-5). This is the manual path and the fallback of M1; the photo step (UI-007) adds recognized chips to the same list.",
+      "acceptanceCriteria": [
+        "On load the input has focus and a visible `<label>` and the example placeholder `e.g. eggs`",
+        "Pressing Enter adds a chip; the chip appears within 100 ms; duplicates (case-insensitive) are not added and the existing chip is highlighted",
+        "Items with fewer than 3 characters are rejected with the visible text `Use at least 3 letters`",
+        "The primary button `What can I cook?` is disabled below 3 items, with the visible reason `Add N more` (N correct); enabled at >= 3",
+        "No field for quantity, expiry or category exists; there is exactly one primary button on the screen",
+        "Chip delete targets are >= 44x44 px and reachable by keyboard; the inventory survives a reload"
+      ],
+      "priority": "high",
+      "complexity_points": 5,
+      "type": "feature",
+      "dependsOn": [
+        "UI-001",
+        "DATA-003",
+        "CORE-001"
+      ],
+      "passes": false,
+      "lane": {
+        "must_not_touch": [
+          "index.html"
+        ],
+        "tests": "fridgy-v2/test/ui-fridge.test.js",
+        "creates": [
+          "fridgy-v2/js/ui-fridge.js",
+          "fridgy-v2/css/ui-fridge.css"
+        ]
+      }
+    },
+    {
+      "id": "REC-001",
+      "title": "Simulated photo recognition module",
+      "description": "Pure module `js/recognize.js`: maps a chosen photo (file name, size, type only) to a deterministic fixture list of ingredient names. It is a simulation for the workshop demo and says so in its result. It is the adapter seam for a later real recognition path.",
+      "acceptanceCriteria": [
+        "`recognize(meta)` returns `{schemaVersion:1, simulated:true, items:[{name}]}`; `simulated` is always `true` in v2",
+        "The same `meta` always returns the same list; at least 3 curated fixtures of 6 to 10 ingredient names each plus a default fixture for unknown input",
+        "Every name is lower case and at least 3 letters; a unit test cross-checks every fixture name against the catalog vocabulary of DATA-001 (so a recognized item can match a recipe)",
+        "The file contains no `fetch`, `XMLHttpRequest`, `sendBeacon`, `localStorage`, `document` or `window` reference (a grep test fails otherwise)",
+        "A result with `simulated:false` or an unknown `schemaVersion` is rejected by its consumer with a visible notice (test with a fixture), so a future real adapter cannot slip in unlabeled"
+      ],
+      "priority": "high",
+      "complexity_points": 3,
+      "type": "feature",
+      "dependsOn": [
+        "ARCH-001"
+      ],
+      "passes": false,
+      "lane": {
+        "must_not_touch": [
+          "index.html"
+        ],
+        "tests": "fridgy-v2/test/recognize.test.js",
+        "creates": [
+          "fridgy-v2/js/recognize.js"
+        ]
+      },
+      "boundaries": [
+        {
+          "kind": "adapter",
+          "data_contract": {
+            "artifact": "RecognitionResult JSON `{schemaVersion, simulated, items:[{name}]}`, fixture `fridgy-v2/test/fixtures/recognition-result.v1.json`",
+            "versioning": "integer `schemaVersion`, starts at 1; the consumer accepts exactly the versions it knows and refuses anything else visibly",
+            "producer": "fridgy-v2/js/recognize.js (simulated in v2; a real recognizer behind a local proxy is a later gate)",
+            "consumer": "fridgy-v2/js/ui-fridge.js (photo step)",
+            "compatibility": "additive optional fields only (for example `confidence`); `simulated` must stay present and true until a real adapter is approved by the owner",
+            "subject_kind": "content"
+          }
+        }
+      ]
+    },
+    {
+      "id": "UI-007",
+      "title": "Photo step and recognized list (M1)",
+      "description": "On S1 the user can add a photo of the fridge. The app lists the recognized ingredients as chips; the user keeps or removes each one. Only kept chips become the inventory. Manual name entry stays as the fallback. Recognition is simulated and labelled as such.",
+      "acceptanceCriteria": [
+        "S1 shows a secondary button `Add a photo of your fridge` (file input, `accept=\"image/*\"`, camera capture allowed); the primary button stays `What can I cook?` and is still the only primary button",
+        "After a photo is chosen the list appears within 300 ms; every item is a chip with a visible state text `kept` or `removed`; default is all kept; one tap or key press toggles it; targets are >= 44x44 px and keyboard reachable",
+        "The visible text `Simulated recognition for the demo` sits next to the list; no UI string claims AI or automatic detection by a model (grep test)",
+        "Only kept chips enter the inventory; a removed chip appears in no inventory, ranking, `have` marker or cook log; kept chips survive a reload through the store",
+        "The photo is read on the device only: a test asserts no network call (fetch, XHR, beacon) and no image bytes in any storage; the visible text `Photo stays on your device` is shown",
+        "Manual add from UI-002 keeps working on the same list; a name equal (case-insensitive) to a recognized chip is not added twice; manual chips carry `source:manual`, recognized chips `source:photo-sim`",
+        "Counts only (shown, removed, manually added) are handed to `js/measure.js` per photo; no photo, file name or image data"
+      ],
+      "priority": "high",
+      "complexity_points": 5,
+      "type": "feature",
+      "dependsOn": [
+        "UI-002",
+        "REC-001",
+        "DATA-003"
+      ],
+      "passes": false,
+      "lane": {
+        "must_not_touch": [
+          "index.html"
+        ],
+        "tests": "fridgy-v2/test/ui-photo.test.js",
+        "creates": [
+          "fridgy-v2/js/ui-fridge.js",
+          "fridgy-v2/css/ui-fridge.css"
+        ]
+      }
+    },
+    {
+      "id": "UI-003",
+      "title": "Two-step skippable onboarding (S0a, S0b)",
+      "description": "First launch only. Step 1 diet, step 2 avoid. Both steps change results or do not exist. Skip is as prominent as Next. Preferences can be edited later.",
+      "acceptanceCriteria": [
+        "The first screen shows the exact promise line `Tell Fridgy what's in your fridge. Get dinner for tonight.` without scrolling at 360x640",
+        "Exactly 2 steps exist; neither shows a step count like `of 7`; neither has a required field; each has `Skip`, and S0a also has `Skip all`; Skip has the same size as Next",
+        "Skipping sets no filter; completing step 1 and 2 sets `prefs.diet` and `prefs.avoid`; `onboardingDone` is persisted and onboarding never shows again after completion or skip",
+        "No question for name, household, skill, kitchen size or favourite chef exists anywhere in the app",
+        "The avoid step shows the line `We hide recipes that list these. Always check labels.` and never uses the word `safe`",
+        "A `Preferences` sheet reachable from S2 edits diet and avoid and the change re-ranks within 100 ms",
+        "No question about habits, daily routine, work schedule, household, ADHD or any health condition exists anywhere in the app, in `prefs` or in any storage key (static scan of strings and keys)"
+      ],
+      "priority": "high",
+      "complexity_points": 5,
+      "type": "feature",
+      "dependsOn": [
+        "UI-001",
+        "DATA-003",
+        "CORE-002"
+      ],
+      "passes": false,
+      "lane": {
+        "must_not_touch": [
+          "index.html"
+        ],
+        "tests": "fridgy-v2/test/ui-onboarding.test.js",
+        "creates": [
+          "fridgy-v2/js/ui-onboarding.js",
+          "fridgy-v2/css/ui-onboarding.css"
+        ]
+      }
+    },
+    {
+      "id": "UI-004",
+      "title": "Results screen (S2) with states",
+      "description": "Ranked list from rank(). Always shows the filter state. Handles zero results, all-filtered and read-only storage.",
+      "acceptanceCriteria": [
+        "Each row shows name, minutes and `have X of Y`; no percentage score and no `Synergy` text",
+        "A state line is always visible: `Vegetarian · no nuts · change` style when filters are set, `No filters set · change` otherwise",
+        "Zero matches shows `Nothing matches yet. Try adding staples like eggs, rice or pasta.` and a button back to S1",
+        "When prefs hide every otherwise-matching recipe, `Your filters hide everything. Change filters.` is shown with one button to the Preferences sheet",
+        "When `store.status` is `memory` or `readonly`, a one-line notice says data will not be kept",
+        "Opening a row navigates to S3 in one click; the back action returns to the same list",
+        "The state line format supports an optional time segment (`up to 30 min`) provided by UI-006; without it the lines in the criteria above are unchanged"
+      ],
+      "priority": "high",
+      "complexity_points": 5,
+      "type": "feature",
+      "dependsOn": [
+        "UI-002",
+        "UI-003",
+        "CORE-002"
+      ],
+      "passes": false,
+      "lane": {
+        "must_not_touch": [
+          "index.html"
+        ],
+        "tests": "fridgy-v2/test/ui-results.test.js",
+        "creates": [
+          "fridgy-v2/js/ui-results.js",
+          "fridgy-v2/css/ui-results.css"
+        ]
+      }
+    },
+    {
+      "id": "UI-005",
+      "title": "Recipe screen (S3): have/missing and steps",
+      "description": "Ingredient list with explicit have and missing text markers, assumed staples, numbered steps and one primary action.",
+      "acceptanceCriteria": [
+        "Every ingredient is shown with the text `have`, `missing` or `assumed` (not colour alone)",
+        "Steps render as an ordered list in the recipe's order",
+        "Exactly one primary button, `I cooked this`; no Save, Share or Cook Mode control exists",
+        "Allergen and diet tags of the recipe are shown as text, followed by `Check labels.`",
+        "Ingredient and recipe text is inserted with textContent or equivalent escaping; a test with the item `<img src=x onerror=alert(1)>` creates no element and runs no script"
+      ],
+      "priority": "high",
+      "complexity_points": 3,
+      "type": "feature",
+      "dependsOn": [
+        "UI-004"
+      ],
+      "passes": false,
+      "lane": {
+        "must_not_touch": [
+          "index.html"
+        ],
+        "tests": "fridgy-v2/test/ui-recipe.test.js",
+        "creates": [
+          "fridgy-v2/js/ui-recipe.js",
+          "fridgy-v2/css/ui-recipe.css"
+        ]
+      }
+    },
+    {
+      "id": "UI-006",
+      "title": "Time-tonight chip (Variant of M2)",
+      "description": "Three-value chip group `15 min`, `30 min`, `45 min` in the Preferences sheet on S2. It caps `minutes` of the result list for this session. It is not a new Must: it filters inside M2, adds no screen, no step and no stored field.",
+      "acceptanceCriteria": [
+        "The Preferences sheet shows the label `Time tonight` and three chip options; `45 min` is selected by default; exactly one option is selected at a time",
+        "Selecting an option re-ranks within 100 ms and the state line on S2 shows it (`Vegetarian · no nuts · up to 30 min · change`); with the default the state line does not mention time",
+        "The selected chip is distinguishable without colour (text marker such as a check mark) and every chip is a 44x44 px target",
+        "If the cap hides every otherwise-matching recipe, the existing message `Your filters hide everything. Change filters.` appears and the sheet button is offered; no new screen is added",
+        "The value is session-only: after a reload it is `45 min` again and `localStorage` holds no time field (assumption A-12)",
+        "Opening S3 sets `timeFilter: true` on the new cookLog entry when the selected value is below 45, else `false`"
+      ],
+      "priority": "medium",
+      "complexity_points": 3,
+      "type": "feature",
+      "dependsOn": [
+        "UI-004",
+        "CORE-002"
+      ],
+      "passes": false,
+      "lane": {
+        "must_not_touch": [
+          "index.html"
+        ],
+        "tests": "fridgy-v2/test/ui-timechip.test.js",
+        "creates": [
+          "fridgy-v2/js/ui-results.js"
+        ]
+      }
+    },
+    {
+      "id": "MEAS-001",
+      "title": "Cook log and next-visit prompt",
+      "description": "Local event log that makes the Cooked-rate measurable on the device: log each recipe open, record the answer, ask on the next visit.",
+      "acceptanceCriteria": [
+        "Opening S3 appends `{recipeId, openedAt}` to `cookLog`; the log keeps at most 50 entries and drops entries older than 14 days",
+        "Pressing `I cooked this` records answer `yes` with a timestamp and shows a visible confirmation within 100 ms",
+        "On the next app open, an unresolved entry younger than 24 h shows the card `Did you cook <recipe>? Yes / Something else / No`; answering records `yes`, `somethingElse` or `no`",
+        "An entry unresolved after 24 h becomes `unknown`; `unknown` entries stay in the denominator and are counted separately",
+        "Pure function `cookedRate(log, now)` returns `{opens, yes, somethingElse, no, notYet, unknown, rate}` where rate = yes / opens; tested with a log fixture covering every answer and a 24 h boundary on both sides",
+        "A cookLog entry may carry the optional boolean `timeFilter`; entries without it still load (backward compatible within `schemaVersion` 1)",
+        "No reward, points, streak, badge, counter shown to the user or reminder is tied to `I cooked this` or to the next-visit card (static scan plus UI test); the confirmation text is plain (council: points would corrupt the Cooked-rate)",
+        "Session counts of recognized chips shown, removed and manually added are added to `recognitionStats` as numbers; no photo, file name or image data is ever stored"
+      ],
+      "priority": "high",
+      "complexity_points": 5,
+      "type": "feature",
+      "dependsOn": [
+        "DATA-003",
+        "UI-005",
+        "UI-006",
+        "UI-007"
+      ],
+      "passes": false,
+      "lane": {
+        "must_not_touch": [
+          "index.html"
+        ],
+        "tests": "fridgy-v2/test/cooklog.test.js",
+        "creates": [
+          "fridgy-v2/js/measure.js"
+        ]
+      },
+      "boundaries": [
+        {
+          "kind": "storage",
+          "data_contract": {
+            "artifact": "localStorage record under the single key `fridgy.v2` (JSON: schemaVersion, inventory[], prefs{diet, avoid[], onboardingDone}, cookLog[{recipeId, openedAt, answer, timeFilter?}])",
+            "versioning": "integer `schemaVersion`, starts at 1; reader accepts <= current; a higher or unparseable version is never overwritten (app falls back to empty in-memory state and shows a notice)",
+            "producer": "app storage module (fridgy-v2/index.html, `store` block)",
+            "consumer": "app UI screens S0-S3, cook-log logic, stats view",
+            "compatibility": "backward compatible within a schemaVersion: new fields are optional only; any incompatible change bumps schemaVersion and ships a migration plus a fixture of the previous version",
+            "subject_kind": "content"
+          }
+        }
+      ]
+    },
+    {
+      "id": "MEAS-002",
+      "title": "Stats export and data deletion",
+      "description": "Hidden stats view with a copyable aggregate summary and a Delete-my-data button. Nothing leaves the device unless the user copies it.",
+      "acceptanceCriteria": [
+        "A stats view reachable by the url fragment `#stats` shows the `cookedRate` counts and `Copy my stats`",
+        "The copied text has exactly the fields of data contract summaryVersion 1 and contains no ingredient names, recipe ids, identifiers or time finer than a day (tested by a regex over fixtures)",
+        "`Delete my data` asks for confirmation, then calls `store.reset()`; after it the stats view shows zeros",
+        "A test intercepting `fetch`, `XMLHttpRequest`, `sendBeacon` and image loads shows zero network requests across a full session; the CSP blocks `connect-src`",
+        "One plain-language privacy sentence is visible in the app: `Everything stays on this device unless you copy it.`",
+        "The summary may carry the additive optional fields `opensWithTimeFilter` and `summaryVersion` stays 1; it contains no ingredient, recipe id, preference value (diet or avoid) or health-related field",
+        "No health data exists to export: no storage key or summary field relates to ADHD or any health condition (GDPR Art. 9 not triggered by design)",
+        "The stats export contains the `recognitionStats` totals as optional fields (`summaryVersion` stays 1); `Delete all data` removes them; a scan of the export finds no photo, file name or image data"
+      ],
+      "priority": "high",
+      "complexity_points": 3,
+      "type": "feature",
+      "dependsOn": [
+        "MEAS-001"
+      ],
+      "passes": false,
+      "lane": {
+        "must_not_touch": [
+          "index.html"
+        ],
+        "tests": "fridgy-v2/test/stats.test.js",
+        "creates": [
+          "fridgy-v2/js/measure.js"
+        ]
+      },
+      "boundaries": [
+        {
+          "kind": "telemetry",
+          "data_contract": {
+            "artifact": "stats summary text produced by the user's explicit 'Copy my stats' action (aggregate counts only)",
+            "versioning": "integer `summaryVersion`, starts at 1; fields: summaryVersion, appVersion, opens, yes, somethingElse, no, notYet, unknown, windowDays, optional opensWithTimeFilter",
+            "producer": "app stats view (fridgy-v2/index.html)",
+            "consumer": "pilot facilitator, aggregated by hand (no automated ingestion)",
+            "compatibility": "additive optional fields only; never contains ingredient lists, recipe ids, identifiers or timestamps finer than a day; removing a field bumps summaryVersion",
+            "subject_kind": "content"
+          }
+        }
+      ]
+    },
+    {
+      "id": "A11Y-001",
+      "title": "Accessibility and contrast verification",
+      "description": "Independent binary check of the baseline in design-report.md section 2.6.",
+      "acceptanceCriteria": [
+        "A script reads the v2 colour tokens from index.html and computes WCAG contrast for every text/background pair in design-report.md 2.1: >= 4.5:1 for text, >= 3:1 for non-text borders; exit 0",
+        "Keyboard-only run of S0a -> S1 -> S2 -> S3 -> `I cooked this` completes with visible focus at every step",
+        "Layout at 320 px width and 200% zoom has no horizontal scroll and no clipped controls",
+        "Have/missing remains distinguishable with colour removed (text markers present)",
+        "`<html lang>` matches the UI language; every input has an associated label",
+        "The selected and unselected states of the time chips meet the contrast rules of design-report 2.1 (text >= 4.5:1, non-text >= 3:1) and are operable by keyboard with visible focus",
+        "The keep/remove state of recognized chips is conveyed by text, not colour alone, with targets >= 44x44 px and keyboard operation"
+      ],
+      "priority": "high",
+      "complexity_points": 3,
+      "type": "verification",
+      "dependsOn": [
+        "MEAS-002"
+      ],
+      "passes": false,
+      "lane": {
+        "must_not_touch": [
+          "index.html"
+        ],
+        "creates": [
+          "fridgy-v2/test/a11y.test.js"
+        ]
+      }
+    },
+    {
+      "id": "TEST-001",
+      "title": "End-to-end flow and first-10-seconds checks",
+      "description": "Scripted headless-browser run of the whole flow plus the first-10-seconds targets. Any browser test tool is a devDependency only and never shipped.",
+      "acceptanceCriteria": [
+        "Fresh profile run: S0a -> `Skip all` -> type 3 items -> `What can I cook?` -> open first recipe -> `I cooked this` completes with no error and no failed request",
+        "Cold start to first typed ingredient takes <= 2 interactions with onboarding skipped and 0 extra interactions for a returning user (focus already in the field)",
+        "The promise line is visible at 360x640 without scrolling on first launch",
+        "The full flow with the five discovery fridges produces no result list in which a recipe over 45 minutes appears",
+        "No console errors and zero network requests across the run; the shipped `index.html` references no external URL",
+        "Static scan of the shipped `index.html` finds none of: `points`, `streak`, `badge`, `share` action, `microphone`, `SpeechRecognition`, `getUserMedia`, `deliver`, `order` link, an LLM or fetch call, or a question about ADHD, routine or schedule",
+        "Flow test: choose `15 min` in the Preferences sheet, results contain only recipes <= 15 min; reload resets the chip to `45 min`",
+        "E2E: choosing a sample photo lists its fixture; deselecting two chips removes them from ranking and from every `have` marker; the whole photo flow issues no network request; the screen states that recognition is simulated"
+      ],
+      "priority": "high",
+      "complexity_points": 5,
+      "type": "verification",
+      "dependsOn": [
+        "MEAS-002"
+      ],
+      "passes": false,
+      "lane": {
+        "must_not_touch": [
+          "index.html"
+        ],
+        "creates": [
+          "fridgy-v2/test/e2e.test.js"
+        ]
+      }
+    },
+    {
+      "id": "DOC-001",
+      "title": "README, privacy statement and pilot protocol",
+      "description": "Short README, the privacy statement and the written protocol for measuring the Cooked-rate in a moderated pilot. It also records the not-built list and the facilitator-read voice probe.",
+      "acceptanceCriteria": [
+        "README states what the app does in one sentence, how to run it (open the file) and how to run the tests",
+        "The pilot protocol defines: >= 5 testers using their real ingredients, pseudonyms T1-T5, a day-2 message `Did you cook? What?`, `unknown` kept in the denominator and reported separately, n always reported, and no target set before a baseline exists",
+        "The protocol states that `Would you cook this tonight?` is stated intent and is never reported as the Cooked-rate",
+        "The protocol lists the known biases (non-returners never export; small n; testers may differ from the persona)",
+        "All repo text is English; no German strings in docs",
+        "README has a `Not built` section naming voice, gamification, delivery (ingredients and meals), runtime recipe generation, ADHD or lifestyle onboarding, each with its gate from prd.md section 5.5; no in-app stub exists for any of them",
+        "The pilot protocol defines the facilitator-read probe: the facilitator reads the MealCompanion question set aloud (time, ingredients, effort, persons, extra for tomorrow) and the tester answers aloud; answers are noted as `stated intent`, never as Cooked-rate, and are kept apart from app data",
+        "The privacy statement says the photo is read on the device only and neither stored nor sent, and that recognition is simulated with fixtures; README and pilot protocol make no accuracy claim"
+      ],
+      "priority": "high",
+      "complexity_points": 3,
+      "type": "docs",
+      "dependsOn": [
+        "MEAS-002"
+      ],
+      "passes": false,
+      "lane": {
+        "must_not_touch": [
+          "index.html"
+        ],
+        "creates": [
+          "fridgy-v2/README.md"
+        ]
+      }
+    },
+    {
+      "id": "PILOT-001",
+      "title": "Moderated pilot: first Cooked-rate measurement",
+      "description": "Run the pilot from DOC-001 with real people and record the result. Needs human participants; not autonomously executable. Result is a measurement, not a pass/fail against an invented target.",
+      "acceptanceCriteria": [
+        "`pilot-report.md` records n, the Cooked-rate with the `unknown` bucket reported separately, the time each tester needed to reach the first result, and the number of testers who did not reach a result list",
+        "The report states the stated-intent answers separately from the confirmed rate",
+        "The report labels every finding as belegt (measured in the pilot), plausibel or unbestaetigt and sets no target value",
+        "If no tester reaches a result list the report states that the thesis, not the UI, is in question (council risk 2)",
+        "`pilot-report.md` records per tester whether the facilitator-read probe answers changed which recipe they opened, labelled plausibel at best (stated intent, n <= 5)",
+        "The report records how many testers used a time chip below 45 min, reported separately from the Cooked-rate, with no causal claim",
+        "The pilot report states n, mean chips removed per photo and mean manual adds per session, says plainly that recognition is simulated, and makes no accuracy claim"
+      ],
+      "priority": "high",
+      "complexity_points": 5,
+      "type": "research",
+      "dependsOn": [
+        "TEST-001",
+        "A11Y-001",
+        "DOC-001",
+        "RES-001"
+      ],
+      "passes": false,
+      "lane": {
+        "must_not_touch": [
+          "index.html"
+        ],
+        "creates": [
+          "fridgy-v2/evidence/pilot-report.md"
+        ]
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "description": "A-1 Persona: Lea, 29, Berlin, weeknight cook; she exists as a type (discovery: unbestaetigt)",
+      "impact_if_wrong": "The Musts could target the wrong problem",
+      "validation_method": "PILOT-001 with real fridges"
+    },
+    {
+      "description": "A-2 People will type 3-5 ingredient names repeatedly instead of searching the web",
+      "impact_if_wrong": "The thesis fails, not the UI",
+      "validation_method": "PILOT-001 time-to-first-result"
+    },
+    {
+      "description": "A-3 Whole-token matching with an alias map is good enough without an LLM or external recipe source",
+      "impact_if_wrong": "Poor matches; catalog or matching must change",
+      "validation_method": "RES-001"
+    },
+    {
+      "description": "A-4 localStorage is available on the target browsers",
+      "impact_if_wrong": "No return visits and no 24 h cook prompt",
+      "validation_method": "DATA-003 fallback tests and TEST-001"
+    },
+    {
+      "description": "A-5 A minimum of 3 ingredients is enough to rank (v1 used 5)",
+      "impact_if_wrong": "Noisy lists",
+      "validation_method": "RES-001 and PILOT-001"
+    },
+    {
+      "description": "A-6 Recipes over 45 minutes are removed because they do not fit the weeknight persona",
+      "impact_if_wrong": "Catalog too narrow",
+      "validation_method": "RES-001"
+    },
+    {
+      "description": "A-7 UI language is English for v2; strings live in one table so German can follow",
+      "impact_if_wrong": "Berlin testers prefer German",
+      "validation_method": "Owner decision before UI-001"
+    },
+    {
+      "description": "A-8 The v2 root `fridgy-v2/` can be created next to the baseline; v1 index.html stays untouched",
+      "impact_if_wrong": "Paths in lane blocks need renaming",
+      "validation_method": "Owner confirms the location at promptchain-generate"
+    },
+    {
+      "description": "A-9 Top result coverage >= 0.6 for 8 of 10 real fridges is a sensible relevance bar (council suggestion, not validated)",
+      "impact_if_wrong": "Bar too strict or too lax",
+      "validation_method": "Owner reviews RES-001"
+    },
+    {
+      "description": "A-10 A browser test tool may be used as a devDependency for TEST-001 and is never shipped",
+      "impact_if_wrong": "Replace with manual checklist",
+      "validation_method": "Owner approval at TEST-001"
+    },
+    {
+      "description": "A-11 The time chip makes the first result more usable than a global 45 min cap (unvalidated; chip effect on Cooked-rate not claimed)",
+      "impact_if_wrong": "Chip is noise; remove it",
+      "validation_method": "PILOT-001 chip usage count, no causal claim"
+    },
+    {
+      "description": "A-12 The time cap is a session value about tonight and is not persisted",
+      "impact_if_wrong": "Returning users expect it kept",
+      "validation_method": "PILOT-001 observation"
+    },
+    {
+      "description": "A-13 Chip values 15/30/45 with default 45 (derived from the existing 45 min cap, A-6)",
+      "impact_if_wrong": "Values do not fit real evenings",
+      "validation_method": "RES-001 and PILOT-001"
+    },
+    {
+      "description": "A-14 Voice needs speech input/output and a model; browser speech recognition may send audio to a vendor and would conflict with `connect-src 'none'` (plausibel, not tested)",
+      "impact_if_wrong": "A voice Variant might be cheaper than assumed",
+      "validation_method": "Owner decision OQ-10 before any voice work"
+    },
+    {
+      "description": "A-15 A facilitator reading the question set aloud is a fair, low-cost probe of the voice idea",
+      "impact_if_wrong": "Probe says nothing about real voice use",
+      "validation_method": "Reported as stated intent only"
+    },
+    {
+      "description": "A-16 At least 8 recipes at <= 15 min exist and suffice for the 15 min chip",
+      "impact_if_wrong": "Chip often shows an empty list",
+      "validation_method": "DATA-001 count, RES-001 share"
+    },
+    {
+      "description": "A-17 Authoring-time recipe drafting (offline, human-reviewed) is compatible with `any LLM out of scope` for the runtime; unresolved until the owner decides",
+      "impact_if_wrong": "Catalog growth stays manual",
+      "validation_method": "Owner decision OQ-11"
+    },
+    {
+      "description": "A-18 A labelled simulated recognition is acceptable for the workshop demo and tests the interaction (review and decide what to use), not recognition accuracy",
+      "impact_if_wrong": "The demo is read as a claim of real AI",
+      "validation_method": "Visible label; pilot reports removal and manual-add counts only"
+    },
+    {
+      "description": "A-19 Splitting the app into classic script files keeps `no build step` and enables parallel lanes",
+      "impact_if_wrong": "Load order bugs",
+      "validation_method": "ARCH-001 criterion (fixed order, stubs), TEST-001 e2e"
+    },
+    {
+      "description": "A-20 With default-kept chips, users mostly keep what they see (default bias)",
+      "impact_if_wrong": "Removal counts understate disagreement",
+      "validation_method": "PILOT-001 reports removal counts with n"
+    }
+  ],
+  "constraints": {
+    "technical": [
+      "Static page `fridgy-v2/index.html` with classic script modules under `fridgy-v2/js/` and styles under `fridgy-v2/css/`, vanilla JS, no framework, no build step, no ES-module loader, no runtime network access, no LLM calls, no analytics SDK",
+      "No npm runtime dependencies",
+      "Subject baseline index.html is read-only",
+      "Repository text is English",
+      "No voice, microphone, speech API, LLM, delivery link, points, streak or health question in v2 (council rev2); v3 items need a backend decision first",
+      "Photo recognition in v2 is simulated with fixtures (REC-001); it is never a model, never a network call, and always labelled `Simulated recognition for the demo`"
+    ]
+  },
+  "risks": [
+    {
+      "description": "Catalog too thin: real fridges yield no useful matches",
+      "probability": "high",
+      "impact": "high",
+      "mitigation": "DATA-001 >= 30 quick recipes; RES-001 gate before UI polish"
+    },
+    {
+      "description": "Input friction: typing the fridge may lose to a web search",
+      "probability": "medium",
+      "impact": "critical",
+      "mitigation": "3-item minimum, autocomplete is out of scope for v2; PILOT-001 measures time-to-first-result"
+    },
+    {
+      "description": "False safety from hand-tagged allergen filter",
+      "probability": "medium",
+      "impact": "critical",
+      "mitigation": "DATA-002 second pass; wording `avoid` and `Check labels`; fallback: drop the avoid step rather than ship untrusted tags"
+    },
+    {
+      "description": "Cooked-rate from ~5 self-reporting testers is a weak signal and biased upward by non-returners",
+      "probability": "high",
+      "impact": "medium",
+      "mitigation": "Report n and unknown separately; use only to decide on a larger test"
+    },
+    {
+      "description": "Single-file build serializes all lanes on index.html",
+      "probability": "high",
+      "impact": "low",
+      "mitigation": "sequence.exclusive declares the surface; tasks run one at a time"
+    },
+    {
+      "description": "Scope creep from the MealCompanion vision name: the idea list pulls v2 toward voice, community and delivery",
+      "probability": "medium",
+      "impact": "high",
+      "mitigation": "Entry rule: an idea enters v2 only as a Variant inside M1/M2 with no new infrastructure and no new data field; everything else is parked behind a named gate (prd.md 5.5); OBJ-4 and the TEST-001 static scan"
+    },
+    {
+      "description": "15 min chip yields few or no recipes",
+      "probability": "medium",
+      "impact": "low",
+      "mitigation": "DATA-001 >= 8 recipes <= 15 min; existing empty-state message; RES-001 reports the share"
+    },
+    {
+      "description": "Health data creeps in later through an ADHD field (GDPR Art. 9)",
+      "probability": "low",
+      "impact": "high",
+      "mitigation": "Not asked, inferred or stored in v2; UI-003, MEAS-002 and TEST-001 scans; a later field needs legal review, explicit opt-in, a separate on-device key, delete and export exclusion (prd.md 5.5)"
+    },
+    {
+      "description": "Users or the audience believe the photo recognition is real",
+      "probability": "medium",
+      "impact": "high",
+      "mitigation": "Visible label on the list, no `AI` or `detected` wording (UI-007 grep test), `simulated:true` in the result contract (REC-001), stated in DOC-001 and the pilot report"
+    },
+    {
+      "description": "Photos carry personal data or leak off the device",
+      "probability": "low",
+      "impact": "high",
+      "mitigation": "Photo read on device only, no network call and no image bytes in any storage (UI-007 test), `Photo stays on your device` shown; a real recognizer needs a privacy decision first (OQ-16)"
+    }
+  ],
+  "totals": {
+    "tasks": 21,
+    "complexity_points": 87
+  },
+  "revision": {
+    "base": "prd-rev1/prd.json (v1.0)",
+    "reason": "Owner ideas MealCompanion (ideas-mealcompanion.md) run through council rev2 (prd/council-report-rev2.md)",
+    "council_result": "No new Must. Musts M1, M2 unchanged. Time-tonight chip enters as a Variant inside M2.",
+    "added_tasks": [
+      "UI-006"
+    ],
+    "modified_tasks": [
+      "DATA-001",
+      "CORE-002",
+      "UI-003",
+      "UI-004",
+      "MEAS-001",
+      "MEAS-002",
+      "A11Y-001",
+      "TEST-001",
+      "DOC-001",
+      "PILOT-001"
+    ],
+    "unchanged_tasks": [
+      "ARCH-001",
+      "DATA-002",
+      "CORE-001",
+      "RES-001",
+      "DATA-003",
+      "UI-001",
+      "UI-002",
+      "UI-005"
+    ],
+    "complexity_points_change": {
+      "DOC-001": "2 -> 3",
+      "PILOT-001": "3 -> 5",
+      "UI-006": "new, 3"
+    },
+    "tokens": "No new token. Time chip reuses chip tokens; selected state is `color.ink` background with `color.surface` text (14.78:1, computed in prd-rev1/design-report.md 2.1) plus a text marker.",
+    "amendment_2_1": {
+      "base": "prd-rev2/prd.json (v2.0)",
+      "reason": "Owner decision 2026-12-04 (no council round): ingredients in the fridge are recognized automatically and listed; the user decides what to use",
+      "added_tasks": [
+        "REC-001",
+        "UI-007"
+      ],
+      "modified_tasks": [
+        "ARCH-001",
+        "UI-002",
+        "DATA-003",
+        "MEAS-001",
+        "MEAS-002",
+        "TEST-001",
+        "DOC-001",
+        "PILOT-001",
+        "A11Y-001"
+      ],
+      "also_changed": [
+        "sequence: methodology assay, autonomy_policy unicorn (owner), per-file exclusive surfaces so lanes can run in parallel",
+        "execution_recommendation removed (legacy ralph adapter conflicts with the declared assay methodology)",
+        "constraints: classic script modules instead of one inlined file; recognition simulated"
+      ],
+      "complexity_points_change": "79 -> 87"
+    }
+  }
+}
