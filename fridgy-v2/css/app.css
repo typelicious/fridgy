@@ -411,7 +411,6 @@ body { background: linear-gradient(180deg, #ffeccb 0, var(--color-cream) 360px);
   line-height: 1.08;
   letter-spacing: -.02em;
 }
-.screen-title:has(+ .fridge-lead) { margin-bottom: 0; border-radius: 0; padding-bottom: var(--space-2); }
 .fridge-lead {
   margin: 0 calc(var(--space-4) * -1) var(--space-5);
   padding: 0 var(--space-4) var(--space-5);
@@ -514,10 +513,6 @@ body { background: linear-gradient(180deg, #ffeccb 0, var(--color-cream) 360px);
 #app :where(button, [role="button"], a[href], input, select, textarea, summary, [tabindex]):focus-visible { outline-color: var(--color-leaf); }
 .results-dots .dot.is-have { background: var(--color-leaf); border-color: var(--color-leaf); }
 
-/* The shared `#app :where(...)` rule caps width at 100%; the bands bleed 16px past the column on both sides. */
-#app .screen-title,
-#app .fridge-lead,
-#app .onboarding-promise { max-width: none; width: calc(100% + 2 * var(--space-4)); }
 
 /* Browser surfaces carry the design too: selection, caret, controls, scrollbar, underlines, numerals. */
 :root { color-scheme: light; accent-color: var(--color-leaf); }
@@ -527,3 +522,185 @@ html { scrollbar-color: #c9b995 transparent; }
 #app a, .results-subtitle, .onboarding-skip-all { text-underline-offset: 3px; text-decoration-thickness: 1px; }
 h1, h2, h3, .screen-title, .onboarding-promise, .onboarding-question { text-wrap: balance; }
 .results-meta { font-variant-numeric: tabular-nums; }
+
+/* ==========================================================================
+   App shell (inspired by the light, rounded, card-based food apps on the App
+   Store): app bar with the logo, bottom tab bar, a phone frame on wide screens.
+   All frame rules are scoped to `.device`, so a bare #app (tests, embeds) keeps
+   its plain behaviour.
+   ========================================================================== */
+:root { --appbar-h: 56px; }
+
+/* Light page header instead of a dark band. */
+.screen-title {
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  background: none;
+  color: var(--color-forest);
+  border-radius: 0;
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -.02em;
+}
+.fridge-lead {
+  margin: 0 0 var(--space-5);
+  padding: 0;
+  background: none;
+  color: var(--color-ink-muted);
+  border-radius: 0;
+}
+.onboarding-promise {
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  background: none;
+  color: var(--color-forest);
+  border-radius: 0;
+  font-size: 32px;
+}
+#app { padding-top: var(--space-2); }
+
+.device {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  position: relative;
+  overflow: hidden;
+  background: var(--color-cream);
+}
+.statusbar { display: none; }
+.appbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--appbar-h);
+  padding: max(env(safe-area-inset-top), var(--space-2)) var(--space-4) var(--space-2);
+  background: var(--color-cream);
+}
+.appbar-logo { width: 32px; height: 32px; border-radius: 9px; box-shadow: 0 4px 10px rgba(20, 40, 29, .22); }
+.appbar-name { color: var(--color-forest); font-family: var(--font-display); font-size: 24px; font-weight: 700; letter-spacing: -.02em; }
+.device > #app {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-width: none;
+  margin: 0;
+  padding: var(--space-2) var(--space-4) var(--space-6);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Tab bar: three real destinations, drawn icons, a clear current state. */
+.tabbar {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: space-around;
+  padding: var(--space-2) var(--space-2) max(env(safe-area-inset-bottom), var(--space-2));
+  background: #ffffff;
+  border-top: 1px solid var(--color-line);
+  box-shadow: 0 -10px 24px rgba(20, 40, 29, .06);
+}
+.tabbar .tab {
+  flex: 1 1 0;
+  min-height: 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink-muted);
+  font: inherit;
+  font-size: var(--font-size-small);
+  font-weight: 600;
+  cursor: pointer;
+}
+.tabbar .ico { display: flex; align-items: center; justify-content: center; width: 60px; height: 32px; border-radius: 16px; transition: background var(--motion-transition); }
+.tabbar svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tabbar .tab[aria-current="page"] { color: var(--color-leaf); }
+.tabbar .tab[aria-current="page"] .ico { background: rgba(31, 122, 77, .13); }
+.tabbar .tab:focus-visible { outline: 3px solid var(--color-leaf); outline-offset: -3px; border-radius: 16px; }
+.device[data-screen="s0a"] .tabbar,
+.device[data-screen="s0b"] .tabbar { display: none; }
+
+/* Photo control as the hero tile: bright green, white icon disc, chevron (like the scan tiles of the reference apps). */
+#app .fridge-photo {
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 88px;
+  padding: var(--space-4) var(--space-5);
+  border: 0;
+  background: linear-gradient(135deg, #1f7a4d 0%, #176640 100%);
+  color: #ffffff;
+  font-size: var(--font-size-h3);
+  font-weight: 700;
+  text-align: left;
+  box-shadow: 0 14px 28px rgba(31, 122, 77, .3), inset 0 1px 0 rgba(255, 255, 255, .18);
+}
+#app .fridge-photo::before {
+  flex: 0 0 auto;
+  width: 52px;
+  height: 52px;
+  background: #ffffff center / 28px 28px no-repeat
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f7a4d' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h3l1.5-2h7L17 8h3v11H4z'/%3E%3Ccircle cx='12' cy='13.5' r='3.5'/%3E%3C/svg%3E");
+  box-shadow: none;
+}
+#app .fridge-photo::after {
+  content: "";
+  flex: 0 0 auto;
+  margin-left: auto;
+  width: 22px;
+  height: 22px;
+  background: center / 22px 22px no-repeat
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E");
+}
+.fridge-sim, .fridge-device { text-align: left; padding-left: var(--space-1); }
+
+/* The sticky action rides above the tab bar because the bar sits outside the scroller. */
+.device .fridge-start { bottom: var(--space-3); }
+
+/* Phone frame on wide screens (presentation / demo). Real phones get the full screen. */
+@media (min-width: 600px) {
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(160deg, #e6f1df 0%, #ffe9c2 100%);
+  }
+  .device {
+    width: 390px;
+    height: min(844px, calc(100dvh - 48px));
+    border: 10px solid #14281d;
+    border-radius: 52px;
+    box-shadow: 0 40px 80px rgba(20, 40, 29, .35), 0 0 0 2px #2b4637;
+  }
+  .statusbar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 26px 0;
+    background: var(--color-cream);
+    color: var(--color-forest);
+    font-size: var(--font-size-small);
+    font-weight: 700;
+  }
+  .sb-island { width: 96px; height: 26px; border-radius: 20px; background: #0b1710; }
+  .sb-icons { display: flex; align-items: center; gap: 6px; }
+}
+
+/* ui-onboarding.css loads after this file and paints selected choices in the primary colour at equal
+   specificity; tomato stays reserved for the one main action, so selected choices are forest. */
+#app .onboarding-chip.is-selected,
+#app .onboarding-chip[aria-pressed="true"] {
+  border-color: var(--color-forest);
+  background: var(--color-forest);
+  color: var(--color-cream);
+}

@@ -145,3 +145,53 @@ var FridgyArt = (function () {
     tone: function (name) { return hash(name) % 4; }
   };
 })();
+
+/* Tab bar of the app frame: Fridge (S1), Tonight (S2) and the Preferences
+   sheet. Only real screens are linked; the bar is hidden during onboarding.
+   The frame is optional markup: without it nothing happens. */
+var FridgyNav = (function () {
+  if (typeof document !== 'object' || !document || typeof document.querySelector !== 'function' ||
+      typeof MutationObserver !== 'function' || typeof FridgyApp !== 'object' || !FridgyApp) return null;
+  var device = document.querySelector('.device');
+  var bar = document.querySelector('.tabbar');
+  var root = document.getElementById('app');
+  if (!device || !bar || !root) return null;
+  var tabs = [].slice.call(bar.querySelectorAll('[data-tab]'));
+  var last = 's1';
+
+  function tabFor(screen) {
+    if (screen === 's1') return 's1';
+    if (screen === 's2' || screen === 's3') return 's2';
+    return null;
+  }
+  function mark(name) {
+    tabs.forEach(function (tab) {
+      if (tab.getAttribute('data-tab') === name) tab.setAttribute('aria-current', 'page');
+      else tab.removeAttribute('aria-current');
+    });
+  }
+  function sync() {
+    var screen = root.dataset.screen || 's1';
+    device.dataset.screen = screen;
+    var name = tabFor(screen);
+    if (name) { last = name; mark(name); }
+  }
+  new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['data-screen'] });
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      var name = tab.getAttribute('data-tab');
+      if (name !== 'prefs') { FridgyApp.navigate(name); return; }
+      var ui = (typeof FridgyUI === 'object' && FridgyUI) ? FridgyUI : null;
+      if (!ui || typeof ui.preferences !== 'function') return;
+      mark('prefs');
+      ui.preferences(FridgyApp, {
+        onChange: function () {},
+        onClose: function () { FridgyApp.navigate(last); }
+      });
+    });
+  });
+  sync();
+  return { sync: sync };
+})();
+
