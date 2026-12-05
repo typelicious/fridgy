@@ -704,3 +704,12 @@ h1, h2, h3, .screen-title, .onboarding-promise, .onboarding-question { text-wrap
   background: var(--color-forest);
   color: var(--color-cream);
 }
+
+/* `#app :where(ul, ol) { margin: 0 }` (specificity 1,0,0) beat the class rules, so list spacing never applied.
+   Same specificity here, later in the file. */
+#app .chip-list { margin-top: var(--space-5); }
+#app .photo-chip-list { margin-top: var(--space-4); }
+#app .onboarding-chips { margin-bottom: var(--space-5); }
+#app .fridge-label { margin-top: var(--space-6); }
+#app .fridge-add { margin-left: var(--space-3); width: 80px; }
+#app .fridge-input { width: calc(100% - 92px); }
