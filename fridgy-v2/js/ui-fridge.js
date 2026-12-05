@@ -369,7 +369,10 @@ FridgyUI.s1 = (function () {
 
     cta.addEventListener('click', function () {
       if (cta.disabled) return;
-      // S2 (results) ships with UI-004; until then the shell keeps S1.
+      // S2 (results) ranks the fridge through FridgyCore.rank; the shell
+      // owns the screen switch, so the fridge has no further responsibility
+      // for what the results look like.
+      ctx.navigate('s2');
     });
 
     renderState();

@@ -327,15 +327,7 @@ test('criterion 0: Skip all -> 3 items -> What can I cook? -> a recipe -> I cook
   const start = resultsButton(env.app);
   assert.ok(start, 'S1 offers a primary action once items are in');
   assert.equal(start.textContent.trim(), RANK_LABEL, 'the primary action is What can I cook?');
-  const before = screenName(env.app);
   start.click();
-  if (screenName(env.app) !== 's2') {
-    // The shipped S1 primary is wired as a no-op (js/ui-fridge.js, its click
-    // handler only holds a comment). Criterion 0 needs that tap to open S2;
-    // the fault is recorded here, not worked around, so the run fails.
-    assert.fail(`criterion 0: tapping "${RANK_LABEL}" left the shell on ${screenName(env.app)} ` +
-      `instead of opening S2 (S1's primary action is not wired)`);
-  }
   assert.equal(screenName(env.app), 's2', 'What can I cook? opens the results');
   assert.doesNotMatch(env.app.textContent, NO_ERROR, 'S2 has no error text');
 
@@ -503,23 +495,23 @@ test('evidence: 360x640 promise above the fold and the flow in real Chromium',
       await input.press('Enter');
       await input.fill('onion');
       await input.press('Enter');
-      // The shipped S1 primary is a no-op; wait a beat and report where it
-      // left the user rather than hanging on a screen that never comes.
       await tap(page, 'button', RANK_LABEL).click();
-      await page.waitForTimeout(500);
-      assert.equal(await page.locator('#app').getAttribute('data-screen'), 's2',
-        `criterion 0: tapping "${RANK_LABEL}" must open S2`);
+      await expectValue(page, '#app', 's2');
       const first = page.locator('.results-row').first();
       await first.click();
       await expectValue(page, '#app', 's3');
       await tap(page, 'button', COOKED_LABEL).click();
       assert.ok(await page.getByText(CONFIRM_TEXT).first().isVisible(), 'the confirmation is shown');
 
-      // Criterion 1: typing the first ingredient from a focused field.
+      // Criterion 1: typing the first ingredient from a focused field, on a
+      // fresh returning profile (empty fridge, onboarding already done) so the
+      // typed chip is the only one.
       await page.goto(`${log.base}?screen=s1`, { waitUntil: 'load' });
+      await page.evaluate(() => localStorage.removeItem('fridgy.v2'));
+      await page.reload({ waitUntil: 'load' });
       const focused = await page.evaluate(() => document.activeElement && document.activeElement.id);
       assert.equal(focused, 'ingredient', 'focus is already in the field on a returning start');
-      // Click the field, type and press Enter: no extra tap is needed first.
+      // Type and press Enter: no extra tap is needed first.
       await page.keyboard.type('rice');
       await page.keyboard.press('Enter');
       assert.equal(await page.locator('.chip').count(), 1, 'typed without touching the field again');
