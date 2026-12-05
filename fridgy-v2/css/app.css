@@ -713,3 +713,25 @@ h1, h2, h3, .screen-title, .onboarding-promise, .onboarding-question { text-wrap
 #app .fridge-label { margin-top: var(--space-6); }
 #app .fridge-add { margin-left: var(--space-3); width: 80px; }
 #app .fridge-input { width: calc(100% - 92px); }
+
+/* Scroll affordance. Content must visibly continue under the action bar, and a soft shadow tells the user
+   that more lies beyond an edge (pure CSS scroll shadows: the covers scroll with the content, the shadows stay). */
+.device > #app {
+  background:
+    linear-gradient(var(--color-cream) 30%, rgba(255, 246, 232, 0)) center top,
+    linear-gradient(rgba(255, 246, 232, 0), var(--color-cream) 70%) center bottom,
+    linear-gradient(rgba(20, 40, 29, .16), rgba(20, 40, 29, 0)) center top,
+    linear-gradient(rgba(20, 40, 29, 0), rgba(20, 40, 29, .16)) center bottom;
+  background-color: var(--color-cream);
+  background-repeat: no-repeat;
+  background-size: 100% 44px, 100% 44px, 100% 14px, 100% 14px;
+  background-attachment: local, local, scroll, scroll;
+}
+/* The primary action becomes a bar with a hard top edge instead of a fade, so a cut-off chip row reads as "continues". */
+.device .fridge-start {
+  box-shadow:
+    0 0 0 var(--space-3) var(--color-cream),
+    0 calc(var(--space-3) * -1) 0 calc(var(--space-3) - 1px) var(--color-line),
+    var(--shadow-cta);
+}
+.fridge-hint { margin: var(--space-4) 0 var(--space-3); }
