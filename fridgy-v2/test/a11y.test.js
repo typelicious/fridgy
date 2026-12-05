@@ -1,6 +1,6 @@
 'use strict';
 
-// A11Y-001, acceptance criteria [0, 1, 2] of lane-a11y-001.
+// A11Y-001, acceptance criteria [0-6] of lane-a11y-001.
 //   [0] Read the v2 colour tokens and compute WCAG contrast for every
 //       text/background pair in design-report.md section 2.1: text >= 4.5:1,
 //       non-text borders >= 3:1 (the process exits 0 only when all pass).
@@ -8,6 +8,14 @@
 //       completes with a visible focus at every step.
 //   [2] At 320px width and 200% zoom the layout has no horizontal scroll and
 //       no clipped control.
+//   [3] Have/missing stays distinguishable with colour removed (text markers
+//       are present).
+//   [4] <html lang> matches the UI language; every input has an associated
+//       label.
+//   [5] The selected/unselected time-chip states meet the 2.1 contrast rules
+//       and are operable by keyboard with visible focus.
+//   [6] The keep/remove state of recognized chips is conveyed by text, not
+//       colour alone, with targets >= 44x44 px and keyboard operation.
 //
 // Criterion [0] reads the tokens from css/app.css (the v2 colour tokens are
 // CSS custom properties in that file, linked from index.html) and asserts the
