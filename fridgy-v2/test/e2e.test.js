@@ -1,6 +1,6 @@
 'use strict';
 
-// TEST-001, acceptance criteria 0-2 of lane-test-001.
+// TEST-001, acceptance criteria 0-5 of lane-test-001.
 // The whole app is driven through the shipped js/ modules in a node:vm context
 // with a minimal DOM and a test-double localStorage, one real module at a time
 // in the order index.html loads them. A run is the user's taps and typing and
@@ -9,6 +9,12 @@
 // Criterion 2 is a layout claim, so it is measured in headless Chromium when
 // Playwright is available; without a browser the 360x640 check is skipped and
 // the stylesheet contract (ui-onboarding.css names the fold) is checked instead.
+// Criterion 4 is also measured in Chromium (console + network), with in-context
+// checks that hold when no browser is installed.
+//
+// Criterion 5 scans the shipped code, not the repository: index.html (inline
+// scripts blanked), each inline script and every js/css file index.html loads,
+// with comments stripped so dev notes are not mistaken for the product.
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -309,6 +315,9 @@ function resultsButton(app) {
 
 const NO_ERROR = /\b(error|failed|Something went wrong)\b/i;
 
+// Playwright is optional; the browser checks skip without it.
+const playwrightCore = findPlaywrightCore();
+
 // --- criterion 0: the whole flow through taps and typing ------------------
 
 test('criterion 0: Skip all -> 3 items -> What can I cook? -> a recipe -> I cooked this completes cleanly', () => {
@@ -402,6 +411,234 @@ test('criterion 2: first launch renders the promise line as the first heading of
   assert.equal(headings[0].textContent, PROMISE, 'and it is the promise line');
 });
 
+// --- criterion 3: no discovery fridge yields a recipe over 45 minutes ------
+
+const catalog = require('../js/catalog.js');
+const MAX_MINUTES = 45;
+
+function recordAfter(env, fridge, label) {
+  // Walk one discovery fridge through the shipped screens and return the
+  // list the app showed when its result list opens. A fridge whose names the
+  // field refuses (fewer than 3 letters) never fills: S1 keeps the ranking
+  // action disabled, so nothing can be listed and the cap holds vacuously.
+  click(env.app, 'Skip all');
+  for (const name of fridge) enterIngredient(env.app, name);
+  const [start] = matches(env.app, /(^|\s)btn-primary(\s|$)/).filter((el) => el.textContent.trim() === RANK_LABEL);
+  assert.ok(start, `${label}: S1 renders ${RANK_LABEL}`);
+  if (start.disabled) return { ranked: [], rows: [] };
+  start.click();
+  assert.equal(screenName(env.app), 's2', `${label}: the result list is open`);
+  // The list the app ranked for this fridge, read back through the shipped
+  // core on the state the user built, and the rows the screen drew.
+  const prefs = (env.ctx.state && env.ctx.state.prefs) || {};
+  const ranked = env.sandbox.FridgyCore.rank(env.ctx.state.inventory, prefs, env.sandbox.FridgyCatalog);
+  const rows = byClass(env.app, 'results-row').map((row) => row.textContent);
+  return { ranked, rows };
+}
+
+test(`criterion 3: none of the five discovery fridges ranks a recipe over ${MAX_MINUTES} minutes`, () => {
+  const minutesById = new Map(catalog.recipes.map((r) => [r.id, r.minutes]));
+  let seen = 0;
+  DISCOVERY_FRIDGES.forEach((fridge, i) => {
+    const label = `fridge ${i + 1} (${fridge.join(', ')})`;
+    const { ranked } = recordAfter(boot(), fridge, label);
+    seen += ranked.length;
+    for (const r of ranked) {
+      const minutes = typeof r.minutes === 'number' ? r.minutes : minutesById.get(r.id);
+      assert.ok(minutes <= MAX_MINUTES, `${label} lists ${r.id} at ${minutes} min (> ${MAX_MINUTES})`);
+    }
+  });
+  assert.ok(seen > 0, 'the fridges produce result lists, so the check is not vacuous');
+});
+
+test(`criterion 3: the S2 rows themselves show no recipe over ${MAX_MINUTES} minutes`, () => {
+  DISCOVERY_FRIDGES.forEach((fridge, i) => {
+    const label = `fridge ${i + 1} (${fridge.join(', ')})`;
+    const { rows } = recordAfter(boot(), fridge, label);
+    for (const text of rows) {
+      const shown = Number((text.match(/(\d+)\s*min/) || [])[1]);
+      if (Number.isFinite(shown)) assert.ok(shown <= MAX_MINUTES, `${label} shows a row of ${shown} min`);
+    }
+  });
+});
+
+test('criterion 3: the whole catalog honours the cap, so no fridge path can exceed it', () => {
+  // The cap is a filter, not a score: every recipe over 45 min is out of reach
+  // of any inventory at the default cap.
+  const long = catalog.recipes.filter((r) => r.minutes > MAX_MINUTES);
+  for (const r of long) {
+    const env = boot();
+    const ingredients = r.ingredients.filter((i) => !i.staple).map((i) => i.name);
+    if (!ingredients.length) continue;
+    click(env.app, 'Skip all');
+    for (const name of ingredients.slice(0, 30)) {
+      const input = field(env.app);
+      input.typeValue(name.length > 40 ? name.slice(0, 40) : name);
+      input.pressEnter();
+    }
+    const start = resultsButton(env.app);
+    if (start && !start.disabled) {
+      start.click();
+      const env2 = env.app.all().map((el) => el.textContent).join('\n');
+      assert.ok(!env2.includes(r.name), `${r.id} (${r.minutes} min) is not listed for its own ingredients`);
+    }
+  }
+});
+
+// --- criterion 4: no console error, no network call, no external URL -------
+
+function externalReferences(file) {
+  const text = fs.readFileSync(file, 'utf8');
+  const refs = [];
+  for (const m of text.matchAll(/(?:src|href)\s*=\s*["']([^"']+)["']/g)) {
+    if (/^(?:\/\/|[a-z][a-z0-9+.-]*:)/i.test(m[1]) && !/^(?:data|blob):/i.test(m[1])) refs.push(m[1]);
+  }
+  for (const m of text.matchAll(/url\(\s*["']?([^"')]+)/g)) {
+    if (/^(?:\/\/|[a-z][a-z0-9+.-]*:)/i.test(m[1]) && !/^(?:data|blob):/i.test(m[1])) refs.push(m[1]);
+  }
+  for (const m of text.matchAll(/https?:\/\/[^\s"'<>)]+/g)) refs.push(m[0]);
+  return refs;
+}
+
+test('criterion 4: shipped index.html, scripts and styles reference no external URL', () => {
+  const files = [INDEX];
+  const html = fs.readFileSync(INDEX, 'utf8');
+  for (const m of html.matchAll(/(?:src|href)="([^"]+)"/g)) files.push(path.join(ROOT, m[1]));
+  for (const f of files) {
+    assert.ok(fs.existsSync(f), `${f} exists`);
+    assert.deepEqual(externalReferences(f), [], `${path.relative(ROOT, f)} has no external URL`);
+  }
+});
+
+test('criterion 4: in-context run makes no network call and logs no error', () => {
+  const env = boot();
+  const calls = [];
+  const trap = (name) => function () {
+    calls.push(name);
+    throw new Error(`network call: ${name}`);
+  };
+  env.sandbox.fetch = trap('fetch');
+  env.sandbox.XMLHttpRequest = trap('XMLHttpRequest');
+  env.sandbox.navigator = { sendBeacon: trap('sendBeacon') };
+  click(env.app, 'Skip all');
+  for (const name of DISCOVERY_FRIDGES[0]) enterIngredient(env.app, name);
+  resultsButton(env.app).click();
+  byClass(env.app, 'results-row')[0].click();
+  click(env.app, COOKED_LABEL);
+  assert.deepEqual(calls, [], 'no fetch, XHR or beacon was attempted');
+  assert.deepEqual(env.errors, [], 'every module loaded without an error');
+  assert.doesNotMatch(env.app.textContent, NO_ERROR, 'no error text on screen');
+});
+
+test('criterion 4: real Chromium runs the five fridges with zero console errors and zero network calls past the page',
+  { skip: !playwrightCore && 'playwright-core not found' }, async () => {
+    await withRealApp({ width: 360, height: 640 }, async (page, log) => {
+      const origin = log.base.split('/index.html')[0];
+      const foreign = () => log.requests.filter((u) => !u.startsWith(origin));
+      await tap(page, 'button', 'Skip all').click();
+      const over = [];
+      for (let i = 0; i < DISCOVERY_FRIDGES.length; i += 1) {
+        const fridge = DISCOVERY_FRIDGES[i];
+        await page.goto(`${log.base}?screen=s1`, { waitUntil: 'load' });
+        await page.evaluate(() => {
+          localStorage.clear();
+          localStorage.setItem('fridgy.v2', JSON.stringify({
+            schemaVersion: 1, inventory: [],
+            prefs: { diet: '', avoid: [], onboardingDone: true }, cookLog: [],
+          }));
+        });
+        await page.reload({ waitUntil: 'load' });
+        for (const name of fridge) {
+          await page.locator('#ingredient').fill(name);
+          await page.locator('#ingredient').press('Enter');
+        }
+        // A fridge with fewer than 3 valid items (the a-e fridge) leaves the
+        // primary button disabled and shows no list; it cannot list anything.
+        if (await tap(page, 'button', RANK_LABEL).isDisabled()) continue;
+        await tap(page, 'button', RANK_LABEL).click();
+        await expectValue(page, '#app', 's2');
+        for (const t of await page.locator('.results-minutes').allTextContents()) {
+          const minutes = Number((t.match(/\d+/) || [])[0]);
+          if (minutes > MAX_MINUTES) over.push(`fridge ${i + 1}: ${t}`);
+        }
+      }
+      assert.deepEqual(over, [], `no row over ${MAX_MINUTES} min`);
+      assert.deepEqual(foreign(), [], 'only the page and its own files were requested');
+      assert.deepEqual(log.consoleErrors, [], 'no console or page error');
+    });
+  });
+
+// --- criterion 5: static scan of the shipped index.html -------------------
+
+// Forbidden tokens, as named by lane-test-001, matched case-insensitively.
+// Three surfaces are scanned:
+//   - the document: index.html minus the inline scripts, i.e. every word a
+//     page can carry (markup, visible text, the CSP);
+//   - every inline script in index.html;
+//   - every script and stylesheet the page loads, with its comments removed.
+// The dev-only reasoning lives in those comments (e.g. MEAS-001 explains
+// why no points or streak exists); stripping them scans what ships and runs,
+// not the note that the feature is absent.
+const FORBIDDEN = [
+  ['points', /\bpoints?\b/i],
+  ['streak', /\bstreaks?\b/i],
+  ['badge', /\bbadges?\b/i],
+  ['share action', /\bshare\b/i],
+  ['microphone', /\bmicrophone\b/i],
+  ['SpeechRecognition', /SpeechRecognition/],
+  ['getUserMedia', /getUserMedia/],
+  ['delivery', /\bdeliver(?:y|ies)?\b/i],
+  ['an order link', /(?:href|action)\s*=\s*["'][^"']*\borders?\b/i],
+  ['an LLM or fetch call', /\bfetch\b|\bXMLHttpRequest\b|\bsendBeacon\b|\bEventSource\b|\bWebSocket\b|\bllm\b|openai|anthropic/i],
+  ['a question about ADHD, routine or schedule', /\bADHD\b|\broutine\b|\bschedule\b/i],
+];
+
+// JS/JSON comments and CSS comments, removed down to the line break position
+// so a report still names the line a token sits on.
+function withoutComments(file, code) {
+  if (file.endsWith('.css')) return code.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
+  return code
+    .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '))
+    .replace(/(^|[^:"'`\\])\/\/[^\n]*/g, (m, lead) => lead + ' '.repeat(m.length - lead.length));
+}
+
+function shippedText() {
+  const html = fs.readFileSync(INDEX, 'utf8');
+  const inline = [];
+  const document = html.replace(/<script>([\s\S]*?)<\/script>/g, (m, code) => {
+    inline.push(code);
+    return m.replace(/[^\n]/g, ' ');
+  });
+  const scripts = [...html.matchAll(/<script\s+src="([^"]+)"><\/script>/g)].map((m) => m[1]);
+  const cssLinks = [...html.matchAll(/<link\s+rel="stylesheet"\s+href="([^"]+)"/g)].map((m) => m[1]);
+  const parts = [{ file: 'index.html', text: document }];
+  inline.forEach((code, i) => parts.push({ file: `index.html#script${i + 1}`, text: code }));
+  for (const f of [...scripts, ...cssLinks]) {
+    parts.push({ file: f, text: withoutComments(f, fs.readFileSync(path.join(ROOT, f), 'utf8')) });
+  }
+  return parts;
+}
+
+function stripPosition(file, text, index) {
+  const line = text.slice(0, index).split('\n').length;
+  return `${file}:${line}`;
+}
+
+test('criterion 5: the shipped app contains none of the forbidden tokens', () => {
+  const parts = shippedText();
+  // The scan must see the real code after comments are stripped: the app
+  // still defines FridgyCore, and the app's own copy is present.
+  assert.match(parts.find((p) => p.file === 'js/match.js').text, /FridgyCore\.rank/);
+  assert.ok(parts.some((p) => p.text.includes(RANK_LABEL)), 'the visible copy survived the comment strip');
+  for (const [label, re] of FORBIDDEN) {
+    for (const { file, text } of parts) {
+      const hit = text.match(re);
+      const where = hit ? stripPosition(file, text, hit.index) : '';
+      assert.equal(hit, null, `${where} carries the forbidden ${label}: ${hit && hit[0]}`);
+    }
+  }
+});
+
 // --- headless evidence (best effort) --------------------------------------
 
 function findPlaywrightCore() {
@@ -425,8 +662,6 @@ function findChromium() {
     .map((d) => path.join(cache, d, 'chrome-headless-shell-mac-arm64', 'chrome-headless-shell'))
     .find((exe) => fs.existsSync(exe));
 }
-
-const playwrightCore = findPlaywrightCore();
 
 // The shipped index.html itself, served from its own files and tracked.
 async function withRealApp(viewport, fn) {
