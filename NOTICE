@@ -1,0 +1,27 @@
+Third-party material in this repository
+=======================================
+
+index.html (repository root): the original workshop app "Fridgy" (v1)
+---------------------------------------------------------------------
+This file was handed out as the exercise app of the "Make it usable" workshop of the
+Claude Community Berlin (4 December 2026). The organizers publish workshop material at
+https://github.com/borghei/claude-community.
+
+It was not written for this repository, and no license was provided for it: the
+organizers' repository has none and the file carries no license or copyright notice.
+All rights remain with its authors. It is included unchanged, for reference and for
+comparison with the rebuilt app in fridgy-v2/.
+
+The MIT license in LICENSE does NOT apply to this file. If you are its author and
+want it removed or licensed differently, please open an issue and it will be taken
+out of the repository.
+
+Everything else
+---------------
+All other files (fridgy-v2/, docs/, the tests, the evidence) are original to this
+repository and are covered by the MIT license in LICENSE. fridgy-v2/ is a rebuild,
+not an edited copy of the original; some recipe names and the idea of the app
+come from it.
+
+Design guidance used while building, not included here: the "mobile-app-ui-design"
+skill (ceorkm) and the "impeccable" skill (pbakaus, Apache-2.0), both used as markdown only.

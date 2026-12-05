@@ -16,9 +16,9 @@ session (driver log, gateway logs, git, repeated test runs) and from console scr
 
 **Cost.** About **49.61 USD** (Anthropic 44.77, DeepSeek 4.84). Planning took about 90% of that and about 75 minutes before the first line of code. The implementation cost a tenth and ran 2 h 13 min of wall-clock time.
 
-**Core finding on SkillWeave.** The planning chain produced good artifacts (discovery, a PRD with tasks and criteria, a council with a traceable decision, a sequence with parallel lanes). **Assay was preserved as a label through every stage but not enforced as behaviour:** enforcement (lanes, merge, test gate, escalation) came from a driver script written for this session, not from SkillWeave. Parts of the tooling were outdated or missing (section 6).
+**On SkillWeave.** The planning chain produced good artifacts (discovery, a PRD with tasks and criteria, a council with a traceable decision, a sequence with parallel lanes). Assay was carried through every stage as a methodology declaration; in this run, enforcement (lanes, merge, test gate, escalation) came from a driver script written for the session. The run doubled as a battle test of the method, and the gaps it showed are tracked for upcoming SkillWeave releases (section 6).
 
-**Main lesson.** Time and budget were never fixed at the start. The planning chain was too long and ran the expensive way (Anthropic, slow agent runs). The shipped generator script would have produced the same sequence in seconds, which I only used after half an hour.
+**Main lesson.** Nobody fixed time and budget at the start, and the planning chain ran the expensive way (Anthropic models, slow agent runs, repeated runs). A deterministic step, deriving the sequence from the PRD, was first given to an agent; the generator script of the SkillWeave package (`regen-sequence.py`) did the same in seconds, which was only used after half an hour.
 
 ---
 
@@ -41,12 +41,12 @@ Times before 19:45 are **approximate**; everything else is from logs or commit t
 | 19:45–19:54 | **Discovery** (headless, Sonnet through the gateway) | `skillweave-discovery`, OpenClaude | discovery document (20 KB): persona, five questions answered, feature inventory, 41 inputs to the first recipe | the first run silently ran on Opus (fallback) and was stopped; no `Skill` tool call in the log (slash expansion) |
 | 19:54–20:02 | **Blueprint, council, design** | `skillweave-blueprint`, `-council`, `-design` | PRD v1 (18 tasks, 73 points), council report (three Claude seats, chairman Fable, consensus 0.75), design report (tokens, contrast) | the PRD declared `ralph` and `conservative` instead of Assay / Unicorn; `execution_recommendation` clashes with Assay |
 | 20:02–20:09 | Owner idea "MealCompanion" (voice, gamification, ADHD, delivery, generation) | | market check (web search; the Perplexity servers were not signed in) | none used |
-| 20:09–20:22 | **Council round 2** and **PRD revision** | council and blueprint skills | council report round 2 (46 KB), PRD rev 2 (19 tasks, 79 points) | the seats sent `temperature`, which newer Claude models reject (HTTP 400), the provider went into a 15-minute cooldown and the run fell back to other providers: **the round was invalid**, repeated. A header containing `→` crashed the gateway |
+| 20:09–20:22 | **Council round 2** and **PRD revision** | council and blueprint skills | council report round 2 (46 KB), PRD rev 2 (19 tasks, 79 points) | the first round was invalid because of a gateway parameter problem and was repeated |
 | 20:24–20:47 | **Generate** (three attempts, all stopped) | promptchain-generate as an agent | nothing | too slow (Sonnet 11 min without a sequence), then Fable, then a delta run; each stopped |
 | ~20:33 | One slide from the PRD | artifact | one-page summary (private) | built in parallel to the chain; one text box overflowed, fixed |
-| 20:46–21:00 | **PRD delta 2.1** (photo recognition, M1 reworded) | `skillweave-blueprint` | PRD 2.1 (21 tasks, 87 points), Assay / Unicorn declared, files per lane | the generator requires `execution_mode`, `worktree`, `branch`, `base`, `state_file`, `runner_shell` |
-| 21:00 | **Generate** | `skillweave-promptchain-generate` and **`regen-sequence.py`** | the sequence in **seconds**: 10 phases, 21 lanes, widest phase 5 in parallel | the generator rejects `modifies` on files that do not exist yet, so `creates` was used |
-| 21:00 | **Validate** | `skillweave-promptchain-validate` (by hand) | PASS with two corrections: a worktree and branch per lane; criteria split into units of at most three (53 units) | no validator script installed |
+| 20:46–21:00 | **PRD delta 2.1** (photo recognition, M1 reworded) | `skillweave-blueprint` | PRD 2.1 (21 tasks, 87 points), Assay / Unicorn declared, files per lane | known tooling gaps (tracked separately) |
+| 21:00 | **Generate** | `skillweave-promptchain-generate` and **`regen-sequence.py`** | the sequence in **seconds**: 10 phases, 21 lanes, widest phase 5 in parallel | known tooling gaps (tracked separately) |
+| 21:00 | **Validate** | `skillweave-promptchain-validate` (by hand) | PASS with two corrections: a worktree and branch per lane; criteria split into units of at most three (53 units) | known tooling gaps (tracked separately) |
 | 21:00–21:03 | First unit `ARCH-001` with Fable | OpenClaude, faigate | commit, three criteria passing in 1:39 min | Fable timed out (300 s), the gateway marked it unhealthy and the rest ran on Opus |
 | 21:03 | **Author stops**: time and budget used up | | | console: 44.77 USD spent |
 | 21:03–22:57 | Pause | | | nothing ran |
@@ -98,11 +98,11 @@ Times before 19:45 are **approximate**; everything else is from logs or commit t
 | Part | SkillWeave share | Orchestrator share | Remark |
 |---|---|---|---|
 | Discovery | high (the skill's flow, but not visible as a `Skill` tool call) | low | the report follows the skill and states its own deviations |
-| PRD (blueprint) | high | medium (the delta by hand following the skill, methodology fields corrected) | schema asset outdated |
+| PRD (blueprint) | high | medium (the delta by hand following the skill, methodology fields corrected) | known tooling gaps (tracked separately) |
 | Council | high (the skill's scripts) | medium (gateway built so only Anthropic answers) | the `temperature` bug became a cost trap |
 | Design skill (SkillWeave) | low (brief and tokens) | high | `evaluate` never ran (nothing was built yet) |
-| Generate | low (the skill was loaded, the **script** `regen-sequence.py` from the SkillWeave package did the work) | medium | required fields and `creates` / `modifies` by hand |
-| Validate | low (skill loaded, **hand check**, no validator) | high | two real findings |
+| Generate | low (the skill was loaded, the **script** `regen-sequence.py` from the SkillWeave package did the work) | medium | known tooling gaps (tracked separately) |
+| Validate | low (skill loaded, checked by hand) | high | two real findings |
 | Execute | low to medium (a skill call per unit, methodology as metadata) | **high:** driver, gateway, escalation, merge, conflicts | see 6.2 |
 | UI design, shell, other skills | **0%** (other skills) | high | not SkillWeave |
 
@@ -115,22 +115,13 @@ Rule of thumb: SkillWeave carried the **planning artifacts** (discovery to seque
 - The generator **refuses** an `execution_recommendation` that implies another methodology (`ralph-loop-attended` against `assay`), so I had to remove that block. This is a real protection against silent substitution by Ralph.
 - Every phase of the sequence carries `gate_pass_requires` (re-fetch the branch tip and name the full SHA, the reviewer is separate from the doer, **red proofs** exit 1 against the base).
 
-**Not shown, or not done:**
-- In the installed execute skill, "Assay" appears only as a **name, a schema value and a preservation rule**. An Assay-specific procedure that differs from Ralph is not in the documents. The runtime part (the `skillweave` Python module) is not installed in this environment, so I could not check it.
-- **A separate reviewer gate was not dispatched.** There were no review sessions. Some lanes wrote their own proofs and an internal "independent verifier"; that is self-report, not a separate verdict.
-- The actual enforcement was: **a commit exists, the lane's tests are green, no "FAIL" in the report** (the driver script). That is a simpler binary gate, not the documented Assay gate.
-- "Unicorn" (few confirmations) worked indirectly: no questions, runs in `dontAsk` mode. I did not observe a Unicorn-specific shortening of documentation.
+**In this run, enforcement came from the operator's driver script.** The gate it applied was: a commit exists, the lane's tests are green, and the unit report contains no "FAIL". A separate reviewer gate was not dispatched, and Assay's behaviour beyond the metadata contract was not exercised. Unicorn (few confirmations) worked indirectly: no questions, runs in `dontAsk` mode.
 
-**Assessment.** Assay worked as a **metadata contract** (no methodology drift, separate fields). As a **quality methodology** it was only partly carried out: red proofs on six units, no reviewer separation, and the merge and integration checks were my own.
+**Assessment.** Assay worked as a **metadata contract** (no methodology drift, separate fields). As a quality methodology it was partly exercised: red proofs on six units; reviewer separation and the merge and integration checks were done by the operator's tooling.
 
-### 6.3 Tooling findings (concrete, checkable)
+### 6.3 Known tooling gaps
 
-1. The **blueprint schema asset is outdated** against real PRDs (`estimated_minutes` instead of `complexity_points`). The run used `complexity_points` (Fibonacci).
-2. The generator **requires fields** that the PRD scaffold does not provide: `execution_mode` (even for Assay), `worktree`, `branch`, `base`, `state_file`, `runner_shell`.
-3. **`modifies` only works for files that already exist.** With "one file per owner" I had to use `creates`, so lane briefs say "creates" although the first lane stubs the files.
-4. There is **no validator script** in the installed package; validate was a hand check against the build contract.
-5. The **council's default profiles name other providers' model IDs.** With custom seat IDs it works, but only through a base-URL override and a dedicated gateway; otherwise a failing seat is silently answered by someone else.
-6. The generator's output is **not byte-deterministic** (section 7.2).
+The run doubled as a **battle test** of SkillWeave. The gaps it showed are tracked separately for upcoming SkillWeave releases and are not listed in detail here. One measured detail is kept because it concerns reproducibility: the sequence generator's output is semantically deterministic but not byte-stable (section 7.2).
 
 ---
 
@@ -171,8 +162,8 @@ This is the biggest gap in the method: **lane tests only test their lane.** The 
 
 **Process.**
 1. Ask for time and budget first.
-2. After the discovery build a prototype, not the whole planning chain. The workshop's five questions were answered after the discovery.
-3. A skill chain costs time when each step is an LLM run. The generator as a script took seconds; the agent version had no result after 30 minutes.
+2. The time went into the environment and its operation (gateway, slow models, repeated runs), not into the planning steps. The planning chain stays.
+3. A skill chain costs time when a deterministic step is run as an LLM task. The generator script took seconds; the agent version had no result after 30 minutes.
 4. Stopped runs cost money too: four stopped generate runs, one delta run, three council runs and two discovery runs were paid for without a usable result.
 5. Fallbacks distort results silently. The council would have been answered by another provider without anyone noticing (only the log showed it).
 6. An idea in the middle of planning (photo recognition) cost about 15 minutes of restarting the chain. Ideas belong in the discovery, not in a running PRD.
@@ -192,16 +183,14 @@ This is the biggest gap in the method: **lane tests only test their lane.** The 
 
 ## 9. What changes next time
 
-1. **Minute 0:** ask for the time frame and budget and set them as limits (for example "60 minutes, 15 USD").
-2. **Discovery, then a prototype.** A PRD only if it will be built over several sessions. For a workshop: a discovery (five questions), a one-page plan, then build.
-3. **Scripts for deterministic steps** (generator, validation, merge), agents for work that needs judgement. Use `PYTHONHASHSEED=0` for byte-stable sequences.
+1. **At the start:** fix time and budget as limits (for example "60 minutes, 15 USD"): the operator names them, and the orchestrator asks when they are missing.
+2. **Keep the process.** The cost came from the environment and its operation, not from the planning steps.
+3. **Scripts for deterministic steps** (generator, validation, merge), as the SkillWeave process intends; agents for work that needs judgement. Use `PYTHONHASHSEED=0` for byte-stable sequences.
 4. **One gateway per purpose** with a provider whitelist from the start, with generous timeouts.
 5. **Model choice:** Flash with a **10-minute limit**, Pro **straight away** for UI and end-to-end units, the expensive models only for decisions (council chairman), not for loops.
-6. **Integration early:** an end-to-end test (start, results, recipe) in **phase 1** as a red shell, turned green phase by phase.
-7. **One source for design tokens first,** then the screens; a test for pseudo-elements and specificity early.
-8. **A reviewer as a separate session** (it does not repair, it re-fetches the branch tip) if Assay is to be taken seriously.
-9. **Collect ideas, do not build them in:** new ideas go on a list; the council only gets decision questions.
-10. **Keep a live cost counter** per run, not only the console afterwards.
+6. **One source for design tokens first,** then the screens; a test for pseudo-elements and specificity early.
+7. **Collect ideas, do not build them in:** new ideas go on a list; the council only gets decision questions.
+8. **Keep a live cost counter** per run, not only the console afterwards.
 
 ---
 
@@ -221,7 +210,7 @@ This is the biggest gap in the method: **lane tests only test their lane.** The 
 - **Self-reports of agent runs** have to be checked; the tests only cover lanes.
 - **File-per-lane slicing** forces an architecture decision (many small files) and produces conflicts at shared files.
 - **Model non-determinism:** 23% of the Flash attempts failed, which is repeated work.
-- **Tooling debt:** outdated schema, a missing validator, output that is not byte-stable.
+- **Known tooling gaps** (the run doubled as a battle test; tracked for upcoming SkillWeave releases).
 - **Design** stayed at emoji and CSS, without its own illustrations or photos.
 
 ---

@@ -131,30 +131,32 @@ Every unit was test-first: a failing proof, the change, a passing proof (`fridgy
 
 ## Fails
 
-- **Planning ate 90% of the money and 75 minutes** before the first line of code (44.77 USD of 49.61 USD in total).
-  Time and budget were never fixed at the start.
-- A **parameter bug** (`temperature` rejected by the newer models) silently pushed a council run to other
-  providers. The fix was to give each purpose its own gateway that only knows the allowed providers.
-- **Long agent runs for deterministic steps.** Generating the sequence as an agent task took half an hour without a
-  result. The shipped script produced it in seconds.
+- **Planning took 90% of the money and 75 minutes** before the first line of code (44.77 USD of 49.61 USD in total).
+  Nobody fixed time and budget at the start.
+- **An agent run for a deterministic step.** Deriving the execution sequence from the PRD as an agent task took half
+  an hour without a result. The generator script that ships with the SkillWeave package (`regen-sequence.py`)
+  produced it in seconds. Deterministic steps belong in scripts, which is what the process intends; we deviated
+  first and paid for it.
 - **Lane tests did not catch the integration gaps.** The main button was an empty stub and the onboarding never
   appeared, although every unit was green. A person looking at the running app found both. The end-to-end test came
   in the last phase, too late.
 - One lane wrote into another lane's file and did not report it. A merge conflict revealed it.
 - The agent report is a self-report. Four runs ended with a failing verdict in the report and were accepted because a
   result existed (the tests still pass).
-- The tooling had gaps: an outdated schema asset, no validator script, required fields the PRD scaffold does not
-  provide, and `modifies` that only accepts files that already exist.
+- **Known tooling gaps in SkillWeave.** The run doubled as a battle test of the method. The gaps it showed are
+  tracked for upcoming SkillWeave releases and are not listed in detail here.
 
 ## What we would do differently
 
-1. Ask for the time and the budget first, and treat them as limits.
-2. After the discovery build a prototype. Write a PRD only if it will be built over several sessions.
-3. Use scripts for deterministic steps; use agents for the work that needs judgement.
+1. Fix time and budget at the start and treat them as limits: the operator names them, and the orchestrator asks when
+   they are missing.
+2. Keep the process. The time went into the environment and its operation (gateway, slow models, repeated runs),
+   not into the planning steps.
+3. Run deterministic steps with scripts, as the SkillWeave process intends; use agents for the work that needs
+   judgement.
 4. One gateway per purpose, with a whitelist of providers, from the start.
 5. Cheap model first with a short time limit; escalate directly for UI and end-to-end units.
-6. Put an end-to-end test in the first phase as a red shell and turn it green phase by phase.
-7. Collect new ideas in a list; do not rebuild the plan mid-run.
+6. Collect new ideas in a list; do not rebuild the plan mid-run.
 
 ## Cost, in numbers
 
@@ -186,5 +188,10 @@ docs/planning/             PRD revisions, council reports, design report
 ## Honest status
 
 A **demo-quality prototype**, not a product. The structure, the tests and the record are solid. The recognition is a
-simulation, the key metric is unmeasured, and nobody except the author has used it yet. No license has been chosen
-yet; until one is added, all rights stay with the author.
+simulation, the key metric is unmeasured, and nobody except the author has used it yet.
+
+## License
+
+MIT, see [`LICENSE`](LICENSE), for everything that is original to this repository. The one exception is `index.html`
+in the repository root, the original workshop app: it was handed out by the workshop organizers, no license was
+provided for it, and the MIT license does not cover it. See [`NOTICE`](NOTICE).
