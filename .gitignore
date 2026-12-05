@@ -1,1 +1,5 @@
-.skillweave/
+# SkillWeave runtime state stays ignored; the planning showcase is tracked on purpose (see .skillweave/README.md)
+.skillweave/*
+!.skillweave/README.md
+!.skillweave/config.yaml
+!.skillweave/planning/

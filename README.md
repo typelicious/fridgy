@@ -14,6 +14,9 @@ It contains the app, the tests, the evidence, the decisions, the costs and the m
   decisions, risks).
 - **The planning documents themselves:** [`docs/planning/`](docs/planning/) (PRD revisions 1, 2 and 2.1, both council
   reports, the design report).
+- **The SkillWeave state itself:** [`.skillweave/`](.skillweave/) holds the three PRD revisions with raw council
+  stages and the generated and validated execution sequence. The folder is normally git-ignored; here it is tracked on
+  purpose as a showcase (see [`.skillweave/README.md`](.skillweave/README.md)).
 - **The original workshop app (v1):** [`index.html`](index.html), untouched, as it was handed out.
 
 ---
@@ -104,9 +107,9 @@ Discovery -> Blueprint (PRD) -> Council (4 models) -> Design brief
 | Part | Tool |
 |---|---|
 | Orchestration, merges, debugging | Claude Code |
-| Method (discovery, PRD, council, sequence, execution) | **SkillWeave** skills, methodology **Assay**, autonomy **Unicorn** |
+| Method (discovery, PRD, council, sequence, execution) | [**SkillWeave**](https://github.com/SkillWeave-AI/skillweave) skills, methodology **Assay**, autonomy **Unicorn** |
 | Headless agent runs, one per work unit | OpenClaude |
-| Model routing, fallbacks, per-purpose gateways | **faigate** (local OpenAI-compatible gateway) |
+| Model routing, fallbacks, per-purpose gateways | [**faigate**](https://github.com/fusionAIze/faigate) (local OpenAI-compatible gateway) |
 | Planning models | Anthropic Claude (Sonnet, Opus, Fable, Haiku) with the workshop credits |
 | Implementation models | DeepSeek (Flash first, Pro on failure) |
 | Visual design guidance | the `mobile-app-ui-design` skill (by `ceorkm`) and the `impeccable` skill (by `pbakaus`), both used as **markdown only**, no engine and no hooks |
@@ -132,7 +135,11 @@ Every unit was test-first: a failing proof, the change, a passing proof (`fridgy
 ## Fails
 
 - **Planning took 90% of the money and 75 minutes** before the first line of code (44.77 USD of 49.61 USD in total).
-  Nobody fixed time and budget at the start.
+  Nobody fixed time and budget at the start. A large part went into the **LLM council rounds over the Anthropic
+  models** (Opus and Fable as seats and chairman, two full rounds plus three stopped runs, one round invalid because of
+  a gateway parameter problem). Council rounds are the most expensive step of the chain and were run more often than
+  the decisions needed. The exact split per step was not measured; Fable (34%) and Opus (14%) together account for
+  48% of the Anthropic cost.
 - **An agent run for a deterministic step.** Deriving the execution sequence from the PRD as an agent task took half
   an hour without a result. The generator script that ships with the SkillWeave package (`regen-sequence.py`)
   produced it in seconds. Deterministic steps belong in scripts, which is what the process intends; we deviated
@@ -183,6 +190,7 @@ fridgy-v2/                 the rebuilt app (vanilla JS, no build step)
 docs/process-report.md     the full process report
 docs/decisions-and-backlog.md   Musts, Nice-to-haves, parked ideas, open decisions, risks
 docs/planning/             PRD revisions, council reports, design report
+.skillweave/                SkillWeave planning state (tracked as a showcase): PRD revs 1, 2, 2.1, council stages, sequences
 ```
 
 ## Honest status

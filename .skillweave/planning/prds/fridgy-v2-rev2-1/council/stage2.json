@@ -1,0 +1,39 @@
+{
+ "labels": {
+  "claude-opus": "A",
+  "claude-haiku": "B",
+  "claude-sonnet": "C"
+ },
+ "reviews": {
+  "claude-haiku": {
+   "text": "**Response A**\n*Strengths:* Clear two-Must structure with explicit cuts. The two-step onboarding is skippable and tied to output. The Cooked-rate design (prompt, unknown bucket, counts-only export) is concrete. The stack is conservative, and the risks come with mitigations.\n*Weaknesses:* Must 2 is padded with sub-requirements (synonyms, staples, recipe view), which blurs the two-Must limit. The metric has an error: counting unknowns in the denominator makes the rate a lower bound on cooking, not an upper bound as claimed. The \"use soon\" flag is openly a hidden third Must.\n\n**Response B**\n*Strengths:* The most conservative stack, with no persistence and a button-based test. Concrete grounding in the existing app's bugs (`hype`, the substring matching, allergy mismatches). Good dissent on persistence.\n*Weaknesses:* The allergy filter is declared \"non-optional\" and folded into Must 2, which is effectively a third Must. Cooked-rate is measured by an in-memory counter and facilitator notes, which is weak and hard to aggregate. Moving onboarding to the first recipe view departs from the two-step onboarding as specified. The mixed German and English labels are unexplained.\n\n**Response C**\n*Strengths:* Tight and accurate. It names two Musts and justifies their coupling. The onboarding filters are real (diet and allergens tags, visible state, no skip-as-safe). The Cooked-rate definition is clean, and it correctly separates stated intent from Cooked-rate. The conservative stack and the expiry dissent are well argued.\n*Weaknesses:* The denominator choice for Cooked-rate is less developed than A's. The \"Copy my stats\" export is only briefly specified. The risks section is shorter on mitigation detail.\n\nFINAL RANKING:\n1. Response C\n2. Response A\n3. Response B",
+   "ranking": [
+    "C",
+    "A",
+    "B"
+   ],
+   "finish": "stop",
+   "answering": "claude-haiku-5-5"
+  },
+  "claude-sonnet": {
+   "text": "**Response A**\n- **Strengths:** It has exactly two Musts, with sharp cuts. Onboarding is two steps with Skip and \"Skip all\", and skipping has defined behavior. The Cooked-rate definition is the most rigorous: a 1\u201324h prompt, an \"unknown\" bucket reported separately, and an upper-bound caveat. Collection is counts-only and opt-in. The risks are concrete, with a pre-build test of 10 fridges. The dissent is honest, and the \"use soon\" flag is flagged as a possible third Must.\n- **Weaknesses:** Step 1 bundles diet and exclusions on one screen. The cook log, prompt, copy-stats and delete features add some build weight. The \"8 of 10\" threshold is a numeric target, though for relevance, not Cooked-rate.\n- **Scope errors:** None significant.\n\n**Response B**\n- **Strengths:** It is the most conservative on stack, with no persistence and no stored data. It cites the source lines. It is candid that the allergy filter is effectively part of Must 2. Its risks and dissent are well argued.\n- **Weaknesses:** Step 2 (household size) only scales portions, which needs an extra feature and is weak value for an onboarding slot. Onboarding is deferred to the first recipe view, which departs from a standard onboarding flow. Cooked-rate rests on a paper tally and an in-memory counter, so it is not really a reproducible metric. With no persistence, the 24h follow-up depends entirely on manual messages. German UI strings are mixed into an English answer.\n- **Scope errors:** The allergy filter is acknowledged as a quiet third Must. It does not stay inside the two-Must limit.\n\n**Response C**\n- **Strengths:** It has two Musts framed as one flow. Onboarding is clean, with two filtering steps that each must change output. The allergy wording is honest. The Cooked-rate definition is clear, and the workshop \"would you cook tonight\" proxy is explicitly labeled as not Cooked-rate. It uses concrete ingredient counts (66 distinct over 9 recipes). The dissent reasoning is the clearest of the three.\n- **Weaknesses:** It hedges on Save and Cook Mode (\"unless made real\"). Must 2 bundles steps display. It does not handle non-returning users as carefully as A: it counts them as not cooked, with no \"unknown\" bucket. The risk list combines the allergy filter and metric validity into one item.\n- **Scope errors:** Minor. The allergen tagging effort is under-weighted.\n\nFINAL RANKING:\n1. Response A\n2. Response C\n3. Response B",
+   "ranking": [
+    "A",
+    "C",
+    "B"
+   ],
+   "finish": "stop",
+   "answering": "claude-sonnet-5-5"
+  },
+  "claude-opus": {
+   "text": "**Response A**\n- **Strengths:**\n  - Holds to exactly 2 Musts with decisive, explicit cuts.\n  - Conservative stack: single file, `localStorage`, `node --test`, no PWA.\n  - Onboarding has 2 steps, both of which change output, with Skip/Skip-all and honest allergy wording.\n  - Cooked-rate design is concrete: open log, delayed Yes/Other/No prompt, unknown share reported separately, counts-only export.\n  - Risks are measurable (10-fridge coverage test). The dissent is genuine and self-aware: it flags the \"use soon\" flag as a possible third Must.\n- **Weaknesses:**\n  - Calling the rate an \"upper bound\" is muddled. With unknowns in the denominator, it is closer to a conservative estimate.\n  - Step 1 crams diet and exclusions into one screen.\n\n**Response B**\n- **Strengths:**\n  - The most conservative stack, with no persistence.\n  - Onboarding is deferred until after the first ingredient, which protects first-run speed.\n  - Honest framing of n=5 and \"stated, not verified\" cooking.\n- **Weaknesses:**\n  - Unexplained line references (`232`, `\u00a73.1`) and stray German UI labels hurt clarity.\n  - Admits the allergy filter effectively becomes part of Must 2, which strains the 2-Must limit.\n  - The household step only scales portions, a weak use of half the onboarding.\n  - Without storage, a 24h Cooked-rate depends entirely on facilitator paperwork. The in-memory counter dies on reload, so the in-app measurement is barely functional.\n  - The dissent is coherent but trades away the metric's own mechanism.\n\n**Response C**\n- **Strengths:**\n  - 2 Musts framed explicitly as one flow.\n  - Conservative stack with good matching details (tokens, aliases, staples).\n  - Both onboarding steps hard-filter, active filter state stays visible, and the allergy disclaimer is honest.\n  - Clean handling of non-returners: counted as not cooked, so the rate stays conservative.\n  - Correctly separates the stated-intent proxy from Cooked-rate. Strong dissent with a v2.1 path.\n- **Weaknesses:**\n  - \"Removed or optional\" and \"unless made real\" leave scope doors open.\n  - The cooked signal is duplicated (button plus next-visit prompt) without reconciling the two.\n  - Risk 1's \"1\u20133 hits per recipe\" claim is garbled.\n  - Slightly less decisive than A overall.\n\nFINAL RANKING:\n1. Response A\n2. Response C\n3. Response B",
+   "ranking": [
+    "A",
+    "C",
+    "B"
+   ],
+   "finish": "stop",
+   "answering": "claude-opus-5-5"
+  }
+ }
+}

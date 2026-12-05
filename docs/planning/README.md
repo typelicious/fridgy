@@ -12,3 +12,5 @@ The documents the decisions were made from, unchanged except that local file pat
 
 The discovery document and the market check were written in German and are summarised in
 [`../decisions-and-backlog.md`](../decisions-and-backlog.md). The PRDs quote them by section.
+
+The raw SkillWeave state (council stages, `agents.md`, execution sequences) is in [`../../.skillweave/`](../../.skillweave/).

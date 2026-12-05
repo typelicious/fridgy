@@ -1,0 +1,21 @@
+## Project: Fridgy v2
+## Created: 2026-12-04
+## Status: Planning (blueprint complete, nothing built)
+
+### Iteration History
+- 2026-12-04  Blueprint: council (full, 3 seats + chairman) and design (brief, tokens) run; prd.md, prd.json written.
+  No code, no commits, no push. Baseline index.html untouched.
+
+### Key Decisions
+- Musts (max 2): M1 name-only entry with persistence; M2 ranked suggestions with have/missing and diet/avoid hard filter.
+- Stack: one static index.html, vanilla JS, localStorage key fridgy.v2, node:test on extracted core blocks.
+- Onboarding: 2 skippable steps (diet, avoid), first launch only.
+- Metric: Cooked-rate = confirmed-cooked opens within 24h / all opens; unknown stays in the denominator; no target before baseline.
+- Methodology: ralph, autonomy conservative, session_schedule batch.
+
+### Open decisions (owner)
+OQ-1 min ingredients (3), OQ-2 onboarding timing, OQ-3 UI language (English), OQ-4 v2 root (fridgy-v2/), OQ-5 devDependency browser tool, OQ-6 source of 10 fridge lists.
+
+### Learnings & Patterns
+- First council run with max_tokens=3000 truncated all seats; use >= 12000.
+- Faigate roster ids differ from seat names; routes claude-haiku/sonnet/opus/fable resolve to the Anthropic providers (verified in response envelope).

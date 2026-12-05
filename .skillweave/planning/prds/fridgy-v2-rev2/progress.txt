@@ -1,0 +1,24 @@
+## Project: Fridgy v2 (revision 2)
+## Created: 2026-12-04
+## Status: Planning (blueprint revision complete, nothing built)
+
+### Iteration History
+- 2026-12-04  Blueprint rev1: council (full, 3 seats + chairman), design (brief, tokens), prd.md, prd.json. Kept unchanged in prd-rev1/.
+- 2026-12-04  Council rev2 on the MealCompanion ideas (council-report-rev2.md, council-rev2/), then blueprint revision: prd.md and prd.json
+  rewritten (19 tasks, 79 complexity points). No code, no commits, no push. Baseline index.html untouched.
+
+### Key Decisions
+- No new Must (council unanimous). Musts (max 2): M1 name-only entry with persistence; M2 ranked suggestions with have/missing and diet/avoid/time hard filter.
+- New Variant inside M2: Time tonight chip 15/30/45, default 45, session-only (UI-006).
+- Not now: ADHD or lifestyle onboarding (health data, Art. 9), in-app voice, gamification, meal delivery, runtime recipe generation.
+- Nice (gated): ingredient delivery as an affiliate link after the shopping list.
+- Pilot method: facilitator reads the voice question set aloud; answers are stated intent, never Cooked-rate.
+- Stack, onboarding (2 skippable steps), metric (Cooked-rate) and design tokens unchanged from rev1.
+- Methodology: ralph, autonomy conservative, session_schedule batch.
+
+### Open decisions (owner)
+OQ-1 to OQ-6 from rev1; new OQ-7 to OQ-14 in prd.md section 14.
+
+### Learnings & Patterns
+- Council calls need max_tokens >= 12000; a 6000 cap truncated two seats and one review came back empty (rerun, only rerun kept).
+- Faigate roster ids differ from seat names; claude-haiku/sonnet/opus/fable resolve to the Anthropic providers (verified in the response envelope).

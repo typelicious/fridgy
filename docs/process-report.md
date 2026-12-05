@@ -18,7 +18,7 @@ session (driver log, gateway logs, git, repeated test runs) and from console scr
 
 **On SkillWeave.** The planning chain produced good artifacts (discovery, a PRD with tasks and criteria, a council with a traceable decision, a sequence with parallel lanes). Assay was carried through every stage as a methodology declaration; in this run, enforcement (lanes, merge, test gate, escalation) came from a driver script written for the session. The run doubled as a battle test of the method, and the gaps it showed are tracked for upcoming SkillWeave releases (section 6).
 
-**Main lesson.** Nobody fixed time and budget at the start, and the planning chain ran the expensive way (Anthropic models, slow agent runs, repeated runs). A deterministic step, deriving the sequence from the PRD, was first given to an agent; the generator script of the SkillWeave package (`regen-sequence.py`) did the same in seconds, which was only used after half an hour.
+**Main lesson.** Nobody fixed time and budget at the start, and the planning chain ran the expensive way (including too many council rounds over the Anthropic models) (Anthropic models, slow agent runs, repeated runs). A deterministic step, deriving the sequence from the PRD, was first given to an agent; the generator script of the SkillWeave package (`regen-sequence.py`) did the same in seconds, which was only used after half an hour.
 
 ---
 
@@ -205,7 +205,7 @@ This is the biggest gap in the method: **lane tests only test their lane.** The 
 - **Honest labelling:** the simulated recognition is visibly labelled.
 
 **Disadvantages and risks**
-- **Planning dominates** (90% of the cost, 75 min before the first line of code).
+- **Planning dominates** (90% of the cost, 75 min before the first line of code), and within it the **council rounds over the Anthropic models** (Opus and Fable as seats and chairman, two rounds plus three stopped runs) were run more often than the decisions needed. SkillWeave: https://github.com/SkillWeave-AI/skillweave, faigate: https://github.com/fusionAIze/faigate.
 - **Many moving parts** (two gateways, a driver, skills) and therefore many error sources (a port conflict, an environment variable, a double start).
 - **Self-reports of agent runs** have to be checked; the tests only cover lanes.
 - **File-per-lane slicing** forces an architecture decision (many small files) and produces conflicts at shared files.
