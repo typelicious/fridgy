@@ -34,6 +34,7 @@ const UI_RECIPE_CSS = path.join(ROOT, 'css', 'ui-recipe.css');
 const CATALOG = path.join(ROOT, 'js', 'catalog.js');
 const MATCH = path.join(ROOT, 'js', 'match.js');
 const STORE = path.join(ROOT, 'js', 'store.js');
+const RECOGNIZE = path.join(ROOT, 'js', 'recognize.js');
 const APP = path.join(ROOT, 'js', 'app.js');
 const FRIDGE = path.join(ROOT, 'js', 'ui-fridge.js');
 const ONBOARDING = path.join(ROOT, 'js', 'ui-onboarding.js');
@@ -269,6 +270,7 @@ function boot({ seed, screen = 's0a' } = {}) {
   run(CATALOG, 'js/catalog.js');
   run(MATCH, 'js/match.js');
   run(STORE, 'js/store.js');
+  run(RECOGNIZE, 'js/recognize.js');
   run(APP, 'js/app.js');
   run(FRIDGE, 'js/ui-fridge.js');
   run(ONBOARDING, 'js/ui-onboarding.js');
@@ -684,4 +686,106 @@ test('criterion 5: every time chip is a 44px button, toggled by aria-pressed, wi
   const appCss = fs.readFileSync(APP_CSS, 'utf8');
   assert.match(appCss, /#app\s*:where\([\s\S]*?\bbutton\b[\s\S]*?\)\s*\{[\s\S]*?min-height:\s*var\(--size-touch-min\)/, 'buttons carry the 44px minimum');
   assert.match(appCss, /#app\s*:where\([\s\S]*?\bbutton\b[\s\S]*?\):focus-visible\s*\{[\s\S]*?outline:\s*3px solid var\(--color-focus\)/, 'chips get the visible focus ring');
+});
+
+// ---------------------------------------------------------------------------
+// Criterion [6]: recognized-chip keep/remove is conveyed by text, uses a
+// >= 44x44 target and is operable by keyboard.
+// ---------------------------------------------------------------------------
+
+// Choose a photo through the real file input (the bytes are never read; a
+// `change` with no files is exactly what js/ui-fridge.js handles).
+function choosePhoto(app) {
+  const input = app.all().find((el) => /\bfridge-photo-input\b/.test(el.className));
+  assert.ok(input, 'the S1 photo input exists');
+  input.dispatch('change', {});
+}
+
+function photoChips(app) {
+  return app.all().filter((el) => /(?:^|\s)photo-chip(?:\s|$)/.test(el.className));
+}
+
+function chipToggle(chip) {
+  return chip.children.find((el) => /\bphoto-chip-toggle\b/.test(el.className));
+}
+
+test('criterion 6: every recognized chip states kept/removed as text, not by colour', () => {
+  const env = boot({ seed: { [STORAGE_KEY]: record({ inventory: EGGS_FRIDGE }) } });
+  env.ctx.navigate('s1');
+  choosePhoto(env.app);
+  const chips = photoChips(env.app);
+  assert.ok(chips.length > 0, 'the photo lists recognized chips');
+  for (const chip of chips) {
+    const toggle = chipToggle(chip);
+    assert.ok(toggle, 'each recognized chip has a state control');
+    assert.equal(toggle.tagName, 'BUTTON', 'the state control is a real button');
+    assert.equal(toggle.textContent.trim(), 'kept', 'the default state is the visible word "kept"');
+    assert.ok(!toggle.hidden, 'the state text is not hidden');
+  }
+
+  // Toggling one chip swaps the visible word to "removed"; the remaining
+  // chips keep their own word, so the list's state is readable with no colour.
+  chipToggle(chips[0]).click();
+  const after = photoChips(env.app);
+  assert.equal(chipToggle(after[0]).textContent.trim(), 'removed', 'the toggled chip says "removed"');
+  for (const chip of after.slice(1)) {
+    assert.equal(chipToggle(chip).textContent.trim(), 'kept', 'an untouched chip still says "kept"');
+  }
+
+  // The stylesheet only adds colour on the two states; no rule hides the word
+  // or replaces it (content:) and none relies on opacity alone.
+  const css = fs.readFileSync(UI_FRIDGE_CSS, 'utf8');
+  for (const block of css.matchAll(/\.photo-chip[^{]*\{([^}]*)\}/g)) {
+    assert.doesNotMatch(block[1], /(?:^|[;{\s])(?:display:\s*none|visibility:\s*hidden|content:|text-indent:\s*-\s*(?:[1-9]\d{2,}|\d+em))/,
+      'a photo-chip rule does not hide the state text');
+  }
+});
+
+test('criterion 6: each recognized chip toggle is a 44x44px target with a focus ring', () => {
+  const env = boot({ seed: { [STORAGE_KEY]: record({ inventory: EGGS_FRIDGE }) } });
+  env.ctx.navigate('s1');
+  choosePhoto(env.app);
+
+  const css = fs.readFileSync(UI_FRIDGE_CSS, 'utf8');
+  const rule = ruleBody(css, '.photo-chip-toggle');
+  assert.ok(rule, '.photo-chip-toggle rule exists');
+  assert.equal(declaration(rule, 'min-width'), 'var(--size-touch-min)', 'toggle width uses the touch token');
+  assert.equal(declaration(rule, 'min-height'), 'var(--size-touch-min)', 'toggle height uses the touch token');
+
+  const tokens = colorTokens();
+  const appCss = fs.readFileSync(APP_CSS, 'utf8');
+  const touch = declaration(ruleBody(appCss, ':root') || appCss.match(/:root\s*\{([^}]*)\}/)[1], '--size-touch-min');
+  assert.equal(touch, '44px', '--size-touch-min is 44px');
+
+  // The focus ring is the shared #app button rule; the chip's own rules never
+  // remove the outline, so the toggle inherits the visible 3px ring.
+  assert.match(appCss, /#app\s*:where\([\s\S]*?\bbutton\b[\s\S]*?\):focus-visible\s*\{[\s\S]*?outline:\s*3px solid var\(--color-focus\)/,
+    'buttons receive the visible focus ring');
+  assert.doesNotMatch(rule, /outline:\s*(none|0)/, 'the toggle rule does not remove the focus outline');
+});
+
+test('criterion 6: the recognized chips are operated by keyboard with visible focus', () => {
+  const env = boot({ seed: { [STORAGE_KEY]: record({ inventory: EGGS_FRIDGE }) } });
+  env.ctx.navigate('s1');
+  choosePhoto(env.app);
+
+  const first = chipToggle(photoChips(env.app)[0]);
+  first.focus();
+  assert.equal(env.app.ownerDocument.activeElement, first, 'a recognized chip toggle can receive focus');
+
+  // A native <button> fires `click` on Enter/Space; the handler toggles the
+  // state synchronously so the word and the inventory both change at once.
+  first.click();
+  const after = chipToggle(photoChips(env.app)[0]);
+  assert.equal(after.textContent.trim(), 'removed', 'activating the focused toggle flips its state text');
+  assert.equal(after.getAttribute('aria-pressed'), 'false', 'the pressed state follows the label');
+  after.focus();
+  assert.equal(env.app.ownerDocument.activeElement, after, 'focus reaches the re-rendered toggle');
+
+  // Every toggle is reachable: focus and activate each one in turn.
+  for (const chip of photoChips(env.app)) {
+    const toggle = chipToggle(chip);
+    toggle.focus();
+    assert.equal(env.app.ownerDocument.activeElement, toggle, `"${chip.textContent}" toggle is focusable`);
+  }
 });
