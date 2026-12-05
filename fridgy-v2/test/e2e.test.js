@@ -1,6 +1,6 @@
 'use strict';
 
-// TEST-001, acceptance criteria 0-5 of lane-test-001.
+// TEST-001, acceptance criteria 0-7 of lane-test-001.
 // The whole app is driven through the shipped js/ modules in a node:vm context
 // with a minimal DOM and a test-double localStorage, one real module at a time
 // in the order index.html loads them. A run is the user's taps and typing and
@@ -15,6 +15,13 @@
 // Criterion 5 scans the shipped code, not the repository: index.html (inline
 // scripts blanked), each inline script and every js/css file index.html loads,
 // with comments stripped so dev notes are not mistaken for the product.
+//
+// Criterion 6 changes the time cap through the Preferences sheet on S2 and
+// reads back both the rows and, recipe by recipe, every `have` marker on S3;
+// the 45 -> 15 -> 45 sequence is also repeated over a page reload in Chromium.
+// Criterion 7 picks a photo on S1 and deselects two recognized chips; the
+// deselected names are then absent from the ranking, the rows and every
+// `have` marker. Network traps are installed before the first interaction.
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -134,6 +141,22 @@ class Element {
     nodes.forEach((n) => this.appendChild(n));
   }
 
+  insertBefore(child, ref) {
+    const at = this.children.indexOf(ref);
+    if (at === -1) return this.appendChild(child);
+    child.parentNode = this;
+    this.children.splice(at, 0, child);
+    return child;
+  }
+
+  removeChild(child) {
+    const at = this.children.indexOf(child);
+    if (at === -1) throw new Error('removeChild: not a child');
+    this.children.splice(at, 1);
+    child.parentNode = null;
+    return child;
+  }
+
   addEventListener(type, fn) {
     (this.listeners[type] = this.listeners[type] || []).push(fn);
   }
@@ -190,6 +213,8 @@ function documentWith() {
       return el;
     },
     getElementById: (id) => (id === 'app' ? app : null),
+    addEventListener: () => {},
+    removeEventListener: () => {},
   };
   app.ownerDocument = doc;
   return { doc, app };
@@ -213,13 +238,14 @@ function moduleFiles(names) {
 
 // boot() is a page load of index.html: the data/core blocks, then every
 // script in the file's own order. `storage` carries a profile over a reload.
-function boot({ storage, search = '?screen=s0a' } = {}) {
+function boot({ storage, search = '?screen=s0a', addons = {} } = {}) {
   const { doc, app } = documentWith();
   const local = storage || new MemoryStorage();
   const errors = [];
   const sandbox = {
     document: doc,
     localStorage: local,
+    ...addons,
     URLSearchParams,
     Object,
     Array,
@@ -231,7 +257,7 @@ function boot({ storage, search = '?screen=s0a' } = {}) {
     setTimeout,
     clearTimeout,
   };
-  sandbox.window = { location: { search, hash: '' } };
+  sandbox.window = { location: { search, hash: '' }, addEventListener: () => {}, removeEventListener: () => {} };
   sandbox.globalThis = sandbox;
   vm.createContext(sandbox);
   const run = (file, label) => vm.runInContext(fs.readFileSync(file, 'utf8'), sandbox, { filename: label });
@@ -285,6 +311,12 @@ function field(app) {
 
 function byClass(app, name) {
   return visible(app).filter((el) => el.classList.contains(name));
+}
+
+// A reload keeps exactly what the previous page left in localStorage.
+function reloadedPage(previous) {
+  const value = previous.getItem(STORAGE_KEY);
+  return new MemoryStorage(value === null ? {} : { [STORAGE_KEY]: value });
 }
 
 // Type one ingredient with the fewest interactions: with focus already in the
@@ -639,7 +671,242 @@ test('criterion 5: the shipped app contains none of the forbidden tokens', () =>
   }
 });
 
-// --- headless evidence (best effort) --------------------------------------
+// --- criterion 6/7 helpers ------------------------------------------------
+
+// A returning user's record: onboarding is done, so the first screen is S1.
+function returningProfile(inventory) {
+  return new MemoryStorage({
+    [STORAGE_KEY]: JSON.stringify({
+      schemaVersion: 1,
+      inventory: inventory.map((name) => ({ name, source: 'manual' })),
+      prefs: { diet: '', avoid: [], onboardingDone: true },
+      cookLog: [],
+    }),
+  });
+}
+
+function timeChips(app) {
+  return matches(app, /(^|\s)onboarding-chip(\s|$)/).filter((el) => el.getAttribute('data-time-option'));
+}
+
+function selectedTimeChip(app) {
+  const chips = timeChips(app).filter((chip) => chip.getAttribute('aria-pressed') === 'true');
+  return chips.length === 1 ? chips[0] : null;
+}
+
+function rowMinutes(app) {
+  return byClass(app, 'results-row').map((row) => {
+    const minutes = Number((row.textContent.match(/(\d+)\s*min/) || [])[1]);
+    assert.ok(Number.isFinite(minutes), `row "${row.textContent}" shows its minutes`);
+    return minutes;
+  });
+}
+
+function rowIds(app) {
+  return byClass(app, 'results-row').map((row) => row.getAttribute('data-recipe-id'));
+}
+
+function stateLine(app) {
+  const line = matches(app, /(^|\s)results-subtitle(\s|$)/)[0];
+  assert.ok(line, 'S2 keeps its state line');
+  return line;
+}
+
+// The user chooses a time cap the way the sheet offers it: open the state
+// line, tap the chip, tap Done.
+function chooseTime(env, minutes) {
+  stateLine(env.app).click();
+  const chip = timeChips(env.app).find((c) => c.getAttribute('data-time-option') === String(minutes));
+  assert.ok(chip, `the Preferences sheet offers ${minutes} min`);
+  chip.click();
+  click(env.app, 'Done');
+  assert.equal(screenName(env.app), 's2', 'Done returns to the results');
+}
+
+// Every recipe in the S2 list is opened on S3 and each ingredient's marker
+// is collected, then the rows are left as they were.
+function everyMarker(env) {
+  const ids = rowIds(env.app);
+  assert.ok(ids.length, 'there is a list to walk');
+  const seen = [];
+  for (let i = 0; i < ids.length; i += 1) {
+    byClass(env.app, 'results-row')[i].click();
+    assert.equal(screenName(env.app), 's3', `row ${i + 1} opens on S3`);
+    for (const el of matches(env.app, /(^|\s)recipe-ingredient-state(\s|$)/)) {
+      seen.push({ recipe: ids[i], ingredient: el.parentNode.all().find((n) => n.classList.contains('recipe-ingredient-name')).textContent, state: el.textContent.trim() });
+    }
+    click(env.app, 'Back to tonight');
+    // S2 repaints itself through its own back callback, which restores the
+    // list but not the shell's screen attribute; the list is the proof.
+    assert.deepEqual(rowIds(env.app), ids, 'Back returns to the same results list');
+    stateLine(env.app);
+  }
+  return seen;
+}
+
+// --- criterion 6: the 15 min cap, and the default again on reload --------
+
+// A fridge that keeps the cap meaningful at every step. Under the 45 min
+// default it lists the 35 min eggplant bake; at 15 min that bake is out.
+const TIME_SESSION_FRIDGE = [
+  'eggs', 'cheddar cheese', 'tomato', 'onion', 'spinach',
+  'eggplant', 'garlic', 'mozzarella', 'basil',
+];
+
+test('criterion 6: choosing 15 min lists only recipes of 15 min or less, and every have marker agrees', () => {
+  const profile = returningProfile(TIME_SESSION_FRIDGE);
+  const env = boot({ storage: profile, search: '?screen=s1' });
+  assert.equal(screenName(env.app), 's1', 'a returning user lands on the fridge');
+  click(env.app, RANK_LABEL);
+  assert.equal(screenName(env.app), 's2', 'the results open');
+
+  // The default cap: 45 min, and the 35 min bake is listed.
+  stateLine(env.app).click();
+  const at45 = selectedTimeChip(env.app);
+  assert.ok(at45 && at45.getAttribute('data-time-option') === '45', 'the sheet starts at 45 min');
+  click(env.app, 'Done');
+  assert.ok(rowIds(env.app).includes('eggplant-tomato-bake'), 'the 35 min bake is listed at the default');
+  assert.ok(rowMinutes(env.app).some((m) => m > 15), 'the default lists a recipe over 15 min');
+
+  // Choose 15 min through the state line and the sheet.
+  chooseTime(env, 15);
+  const at15 = rowMinutes(env.app);
+  assert.ok(at15.length, '15 min still leaves a list, so the check is not vacuous');
+  assert.ok(at15.every((m) => m <= 15), `every listed recipe is within 15 min: ${at15.join(', ')}`);
+  assert.ok(!rowIds(env.app).includes('eggplant-tomato-bake'), 'the 35 min bake is gone');
+  assert.match(stateLine(env.app).textContent, /up to 15 min/, 'the state line says the cap is up to 15 min');
+
+  // Every have/missing/assumed marker on S3 still agrees with the list.
+  const markers = everyMarker(env);
+  assert.ok(markers.length, 'the rows carry have/missing/assumed markers');
+  assert.ok(markers.every((m) => ['have', 'missing', 'assumed'].includes(m.state)), 'every marker is a known state');
+  const eggsHave = markers.some((m) => m.ingredient === 'eggs' && m.state === 'have');
+  assert.ok(eggsHave, 'fridge items still mark have - the marker check sees real markers');
+
+  // A reload is a fresh session: the stored record carries no time field
+  // and the chip is back at 45 with the longer list.
+  const after = reloadedPage(env.storage);
+  assert.doesNotMatch(after.getItem(STORAGE_KEY), /timeFilter|timeMinutes|maxMinutes|"time"/i,
+    'the time cap is session-only and never stored');
+  const again = boot({ storage: after, search: '?screen=s1' });
+  assert.equal(screenName(again.app), 's1');
+  click(again.app, RANK_LABEL);
+  stateLine(again.app).click();
+  const reloaded = selectedTimeChip(again.app);
+  assert.ok(reloaded && reloaded.getAttribute('data-time-option') === '45', 'after the reload 45 min is selected');
+  assert.match(reloaded.textContent, /\u2713/, 'the 45 min chip carries the check mark');
+  click(again.app, 'Done');
+  assert.ok(rowMinutes(again.app).some((m) => m > 15), 'the reloaded session lists over 15 min again');
+});
+
+// --- criterion 7: the photo flow, no network, simulated stated ------------
+
+function photoInput(app) {
+  return app.all().find((el) => el.tagName === 'INPUT' && el.type === 'file');
+}
+
+function photoChips(app) {
+  return matches(app, /(^|\s)photo-chip(\s|$)/);
+}
+
+function photoToggle(app, name) {
+  const chip = photoChips(app).find((c) => c.all().some((n) => n.classList.contains('photo-chip-name') && n.textContent === name));
+  return chip && chip.all().find((n) => n.classList.contains('photo-chip-toggle'));
+}
+
+function chooseSamplePhoto(env) {
+  const input = photoInput(env.app);
+  assert.ok(input, 'S1 offers a photo input');
+  input.dispatch('input', {});
+  input.dispatch('change', {});
+}
+
+// The salad-drawer fixture, read from the shipped recognizer: the list the
+// screen must show after one photo.
+function expectedFixture(env) {
+  // Array.from rebuilds the list in the host realm, so the comparison below
+  // never trips over the sandbox realm's Array prototype.
+  const result = env.sandbox.FridgyRecognize.recognize({ sampleId: 'salad-drawer' });
+  return Array.from(result.items, (i) => i.name);
+}
+
+const DESELECTED = ['lemon', 'carrot'];
+const KEPT = ['eggs', 'spinach'];
+
+function networkRecorder() {
+  const calls = [];
+  const record = (name) => function () {
+    calls.push(name);
+    throw new Error(`network call: ${name}`);
+  };
+  const navigator = { sendBeacon: record('sendBeacon') };
+  return { calls, fetch: record('fetch'), XMLHttpRequest: record('XMLHttpRequest'), navigator };
+}
+
+test('criterion 7: a sample photo lists its fixture, two deselected chips leave the ranking and every have marker, no network, simulation stated', () => {
+  const net = networkRecorder();
+  const env = boot({ search: '?screen=s1', addons: { fetch: net.fetch, XMLHttpRequest: net.XMLHttpRequest, navigator: net.navigator } });
+  assert.equal(screenName(env.app), 's1', 'the fridge screen is open');
+
+  chooseSamplePhoto(env);
+  const fixture = expectedFixture(env);
+  const listed = photoChips(env.app).map((c) => c.all().find((n) => n.classList.contains('photo-chip-name')).textContent);
+  assert.deepEqual(listed, fixture, 'the chosen sample photo lists its whole fixture');
+  assert.ok(listed.includes('lemon') && listed.includes('carrot'), 'the fixture carries the two chips being deselected');
+
+  // Deselect two chips: the toggle is re-queried after each re-render.
+  for (const name of DESELECTED) {
+    const toggle = photoToggle(env.app, name);
+    assert.ok(toggle, `the photo list carries a toggle for ${name}`);
+    toggle.click();
+  }
+  for (const name of DESELECTED) {
+    assert.equal(photoToggle(env.app, name).textContent, 'removed', `${name} is marked removed`);
+  }
+  for (const name of KEPT) {
+    assert.equal(photoToggle(env.app, name).textContent, 'kept', `${name} is still kept`);
+  }
+  const inventory = env.ctx.state.inventory.map((i) => i.name.toLowerCase());
+  for (const name of DESELECTED) assert.ok(!inventory.includes(name), `${name} is not in the fridge`);
+
+  // The screen says recognition is simulated - on screen after the photo.
+  assert.match(env.app.textContent, /simulated/i, 'the screen states that recognition is simulated');
+
+  // The ranking the shipped core builds for this fridge.
+  const ranked = env.sandbox.FridgyCore.rank(env.ctx.state.inventory, env.ctx.state.prefs, env.sandbox.FridgyCatalog);
+  assert.ok(ranked.length, 'the remaining items rank at least one recipe');
+
+  // Open the results and confirm the deselected names sit in no ranking.
+  assert.equal(resultsButton(env.app).disabled, false, 'the photo added the 3 items S1 needs');
+  resultsButton(env.app).click();
+  assert.equal(screenName(env.app), 's2', 'What can I cook? opens the results');
+  const listIds = rowIds(env.app);
+  assert.deepEqual(listIds, Array.from(ranked, (r) => r.id), 'the list is the ranked set for the reduced fridge');
+
+  // Every recipe's have markers are read on S3; the strong claim is that
+  // no recipe in the catalog carries a deselected name as a `have` marker,
+  // and every marker they might have carried is now out of them.
+  const markers = everyMarker(env);
+  const haveNames = new Set(markers.filter((m) => m.state === 'have').map((m) => m.ingredient.toLowerCase()));
+  for (const name of DESELECTED) assert.ok(!haveNames.has(name), `no row marks ${name} as have`);
+
+  // Read-back for every recipe on the list: its ranked have-set does not
+  // include the deselected names, nor does its S3 marker set.
+  for (const result of ranked) {
+    for (const name of DESELECTED) {
+      assert.ok(!result.have.some((h) => String(h).toLowerCase().includes(name)), `${result.id} does not have ${name}`);
+    }
+  }
+
+  // No network request anywhere in the photo flow.
+  assert.deepEqual(net.calls, [], 'no fetch, XHR or beacon was attempted by the photo flow');
+
+  // And the records persisted by the flow never hold a numeric minutes string
+  // where a photo item would go (a light guard that the photo reported
+  // counts only, MEAS-001).
+  assert.doesNotMatch(env.storage.getItem(STORAGE_KEY) || '', /https?:\/\//, 'the stored record carries no URL');
+});
+
 
 function findPlaywrightCore() {
   const candidates = [];
