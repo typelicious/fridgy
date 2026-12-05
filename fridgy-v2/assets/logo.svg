@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Fridgy">
+  <rect width="64" height="64" rx="16" fill="#14281d"/>
+  <rect x="18" y="9" width="26" height="46" rx="7" fill="#fff6e8"/>
+  <path d="M18 28h26" stroke="#14281d" stroke-width="3"/>
+  <path d="M24 16v6M24 34v9" stroke="#14281d" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="45" cy="46" r="10" fill="#c93a2f"/>
+  <path d="M45 37c0-3.2 2.2-5 5-5-.3 3.4-2 5-5 5z" fill="#1f7a4d"/>
+</svg>

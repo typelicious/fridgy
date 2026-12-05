@@ -31,7 +31,7 @@ FridgyUI.s1 = (function () {
   }
 
   function countText(count) {
-    return count + ' of ' + MIN_ITEMS + ' added';
+    return count < MIN_ITEMS ? count + ' of ' + MIN_ITEMS + ' added' : count + (count === 1 ? ' ingredient' : ' ingredients');
   }
 
   function remainingText(count) {
@@ -132,19 +132,26 @@ FridgyUI.s1 = (function () {
     cta.className = 'btn-primary fridge-start';
     cta.textContent = 'What can I cook?';
 
+    // Photo first: the screen opens with the photo control, the recognized
+    // list is where the user decides what to use, typing is the fallback.
+    var lead = document.createElement('p');
+    lead.className = 'fridge-lead';
+    lead.textContent = 'Start with a photo. You decide what to use.';
+
     ctx.root.appendChild(heading);
+    ctx.root.appendChild(lead);
+    ctx.root.appendChild(photoButton);
+    ctx.root.appendChild(simNotice);
+    ctx.root.appendChild(deviceNotice);
+    ctx.root.appendChild(photoList);
     ctx.root.appendChild(label);
     ctx.root.appendChild(field);
     ctx.root.appendChild(addButton);
+    ctx.root.appendChild(photoInput); // visually hidden; kept after the text field
     ctx.root.appendChild(error);
     ctx.root.appendChild(list);
     ctx.root.appendChild(hint);
     ctx.root.appendChild(cta);
-    ctx.root.appendChild(photoButton);
-    ctx.root.appendChild(photoInput);
-    ctx.root.appendChild(simNotice);
-    ctx.root.appendChild(deviceNotice);
-    ctx.root.appendChild(photoList);
     var statusNotice = notice(ctx, ctx.statusNotice);
     if (statusNotice) ctx.root.appendChild(statusNotice);
 
@@ -160,6 +167,8 @@ FridgyUI.s1 = (function () {
       items.forEach(function (item) {
         var li = document.createElement('li');
         li.className = 'chip';
+
+        li.setAttribute('data-emoji', typeof FridgyArt === 'object' ? FridgyArt.ingredient(item.name) : '');
 
         var name = document.createElement('span');
         name.className = 'chip-name';
@@ -192,6 +201,8 @@ FridgyUI.s1 = (function () {
       photoItems.forEach(function (item) {
         var li = document.createElement('li');
         li.className = 'photo-chip';
+
+        li.setAttribute('data-emoji', typeof FridgyArt === 'object' ? FridgyArt.ingredient(item.name) : '');
 
         var name = document.createElement('span');
         name.className = 'photo-chip-name';

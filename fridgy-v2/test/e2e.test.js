@@ -528,7 +528,11 @@ function externalReferences(file) {
   for (const m of text.matchAll(/url\(\s*["']?([^"')]+)/g)) {
     if (/^(?:\/\/|[a-z][a-z0-9+.-]*:)/i.test(m[1]) && !/^(?:data|blob):/i.test(m[1])) refs.push(m[1]);
   }
-  for (const m of text.matchAll(/https?:\/\/[^\s"'<>)]+/g)) refs.push(m[0]);
+  // An XML namespace identifier (the xmlns of an SVG) names a vocabulary, it is never fetched: not a reference.
+  const XML_NAMESPACE = /^http:\/\/www\.w3\.org\/(?:2000\/svg|1999\/xlink)$/;
+  for (const m of text.matchAll(/https?:\/\/[^\s"'<>)]+/g)) {
+    if (!XML_NAMESPACE.test(m[0].replace(/['"].*$/, ''))) refs.push(m[0]);
+  }
   return refs;
 }
 
