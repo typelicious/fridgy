@@ -87,16 +87,12 @@ FridgyUI.s1 = (function () {
     photoButton.className = 'btn-secondary fridge-photo';
     photoButton.textContent = 'Add a photo of your fridge';
 
-    var photoLabel = document.createElement('span');
-    photoLabel.className = 'sr-only';
-    photoLabel.textContent = 'Choose a photo of your fridge';
-
     var photoInput = document.createElement('input');
     photoInput.type = 'file';
     photoInput.className = 'fridge-photo-input sr-only';
     photoInput.setAttribute('accept', 'image/*');
     photoInput.setAttribute('capture', 'environment');
-    photoInput.appendChild(photoLabel);
+    photoInput.setAttribute('aria-label', 'Choose a photo of your fridge');
 
     photoButton.addEventListener('click', function () {
       // Only the chosen file is ever described (a sample group); its bytes,
