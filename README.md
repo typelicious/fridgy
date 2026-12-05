@@ -1,7 +1,8 @@
 # Fridgy: from a weekend prototype nobody uses to something people could use
 
-This repository is a public, honest record of one evening: the **"Make it usable"** workshop of the
-**Claude Community Berlin** (4 December 2026) and what happened when its challenge was taken on with a stack of AI
+This repository is a public, honest record of one evening: the **Claude Community Berlin** workshop
+**"Make a Product Better, Together"** (4 December 2026, at The Delta) and its **"Make it usable"** challenge, and what
+happened when the challenge was taken on with a stack of AI
 agents, a methodology (SkillWeave, "Assay"), several models and a budget that ran out.
 
 It contains the app, the tests, the evidence, the decisions, the costs and the mistakes.
@@ -153,7 +154,7 @@ Every unit was test-first: a failing proof, the change, a passing proof (`fridgy
 - **Test-first evidence** on the units that mattered (red then green).
 - The generator for the execution sequence is **semantically deterministic**: two runs give the same content, and
   with a fixed hash seed byte-identical files.
-- **Cheap implementation:** 48 units for about **4.84 USD** with DeepSeek, with automatic escalation from Flash to Pro.
+- **Cheap implementation:** 48 units for about **4.84 USD** with DeepSeek (Flash and Pro), with automatic escalation from Flash to Pro.
 - The council produced a defensible, documented decision against feature creep ("no new Must"), including the
   dissent.
 - A **public cost and failure record**, instead of a polished story.
