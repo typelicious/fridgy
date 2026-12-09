@@ -137,7 +137,7 @@ Discovery -> Blueprint (PRD) -> Council (4 models) -> Design brief
 | Method (discovery, PRD, council, sequence, execution) | [**SkillWeave**](https://github.com/SkillWeave-AI/skillweave) skills, methodology **Assay**, autonomy **Unicorn** |
 | Headless agent runs, one per work unit | OpenClaude |
 | Model routing, fallbacks, per-purpose gateways | [**faigate**](https://github.com/fusionAIze/faigate) (local OpenAI-compatible gateway) |
-| Planning models | Anthropic Claude (Sonnet, Opus, Fable, Haiku) with the workshop credits |
+| Planning models | Anthropic Claude (Sonnet, Opus, Fable, Haiku) with the workshop credit and some earlier balance |
 | Implementation models | DeepSeek (Flash first, Pro on failure) |
 | Visual design guidance | the `mobile-app-ui-design` skill (by `ceorkm`) and the `impeccable` skill (by `pbakaus`), both used as **markdown only**, no engine and no hooks |
 
@@ -162,6 +162,7 @@ Every unit was test-first: a failing proof, the change, a passing proof (`fridgy
 ## Fails
 
 - **Planning took 92% of the money and 75 minutes** before the first line of code (54.25 USD of 59.09 USD in total).
+  Planning used up most of the budget: the 50 USD per-person workshop credit plus some balance already on the account.
   Nobody fixed time and budget at the start. A large part went into the **LLM council rounds over the Anthropic
   models** (Opus and Fable as seats and chairman, two full rounds plus three stopped runs, one round invalid because of
   a gateway parameter problem). Council rounds are the most expensive step of the chain and were run more often than

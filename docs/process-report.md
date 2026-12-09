@@ -26,7 +26,7 @@ session (driver log, gateway logs, git, repeated test runs) and from console scr
 
 - **Workshop frame** (slides): five questions before you build (*Who is it for? What problem, and how do they solve it today? What is the one thing it must do well? What can we cut? How will we know it works?*), three rounds (find the person, Must / Nice / Not now with at most two Musts, prototype plus "first 10 seconds"), two-minute demos.
 - **Subject:** the original `index.html` (254 lines): nine hard-coded recipes, ranking by a fixed `hype` number, seven onboarding questions of which two were read, a paywall after 1.2 seconds, seven of ten menu items doing nothing.
-- **Tools:** Claude Code (orchestrator), OpenClaude (headless agent runs), faigate (local model gateway), SkillWeave skills, an Anthropic workshop key (50 USD credits) and a DeepSeek key.
+- **Tools:** Claude Code (orchestrator), OpenClaude (headless agent runs), faigate (local model gateway), SkillWeave skills, an Anthropic key (the 50 USD per-person workshop credit plus some balance already on the account) and a DeepSeek key.
 - **Standing rules of the author:** no hand-written work prompts (a skill call plus at most six lines of notes), pointers instead of excerpts, at most three acceptance criteria per unit, a measurement is not evidence about architecture, shipped skill assets are not contracts, no attribution lines in commits.
 
 ---
