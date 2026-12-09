@@ -14,11 +14,11 @@ session (driver log, gateway logs, git, repeated test runs) and from console scr
 - A running mobile-web app, `fridgy-v2` (vanilla JS, no build step): onboarding, a photo-first fridge screen (recognition **simulated** and labelled), results ranked by coverage, a recipe screen, an app shell with logo, app bar, tab bar and a phone frame.
 - **48 of 48 code units** of the sequence done (53 including two units that need people, `RES-001` and `PILOT-001`), **251 tests, all green**, three consecutive runs identical.
 
-**Cost.** About **49.61 USD** (Anthropic 44.77, DeepSeek 4.84). Planning took about 90% of that and about 75 minutes before the first line of code. The implementation cost a tenth and ran 2 h 13 min of wall-clock time.
+**Cost.** About **59.09 USD** (Anthropic 54.25, DeepSeek 4.84). Planning took about 92% of that and about 75 minutes before the first line of code. The implementation cost less than a tenth and ran 2 h 13 min of wall-clock time.
 
 **On SkillWeave.** The planning chain produced good artifacts (discovery, a PRD with tasks and criteria, a council with a traceable decision, a sequence with parallel lanes). Assay was carried through every stage as a methodology declaration; in this run, enforcement (lanes, merge, test gate, escalation) came from a driver script written for the session. The run doubled as a battle test of the method, and the gaps it showed are tracked for upcoming SkillWeave releases (section 6).
 
-**Main lesson.** Nobody fixed time and budget at the start, and the planning chain ran the expensive way (including too many council rounds over the Anthropic models) (Anthropic models, slow agent runs, repeated runs). A deterministic step, deriving the sequence from the PRD, was first given to an agent; the generator script of the SkillWeave package (`regen-sequence.py`) did the same in seconds, which was only used after half an hour.
+**Main lesson.** Nobody fixed time and budget at the start, and the planning chain ran the expensive way (Anthropic models, too many council rounds, slow agent runs, repeated runs). A deterministic step, deriving the sequence from the PRD, was first given to an agent; the generator script of the SkillWeave package (`regen-sequence.py`) did the same in seconds, which was only used after half an hour.
 
 ---
 
@@ -48,7 +48,7 @@ Times before 19:45 are **approximate**; everything else is from logs or commit t
 | 21:00 | **Generate** | `skillweave-promptchain-generate` and **`regen-sequence.py`** | the sequence in **seconds**: 10 phases, 21 lanes, widest phase 5 in parallel | known tooling gaps (tracked separately) |
 | 21:00 | **Validate** | `skillweave-promptchain-validate` (by hand) | PASS with two corrections: a worktree and branch per lane; criteria split into units of at most three (53 units) | known tooling gaps (tracked separately) |
 | 21:00–21:03 | First unit `ARCH-001` with Fable | OpenClaude, faigate | commit, three criteria passing in 1:39 min | Fable timed out (300 s), the gateway marked it unhealthy and the rest ran on Opus |
-| 21:03 | **Author stops**: time and budget used up | | | console: 44.77 USD spent |
+| 21:03 | **Author stops**: time and budget used up | | | console at that time: 44.77 USD spent (later reading: 54.25 USD, see section 5) |
 | 21:03–22:57 | Pause | | | nothing ran |
 | 22:57–22:59 | **DeepSeek-only gateway** (Flash, Pro on failure) | faigate, driver | escalation from Flash to Pro | smoke test: 40,663 input tokens for a one-line task (the agent's system text) |
 | 22:59:37–01:13:08 | **Implementation**, phases 0 to 8, driver script | OpenClaude, `skillweave-promptchain-execute` (Assay, Unicorn), DeepSeek | 48 units, 78 commits, 251 tests | a merge conflict in phase 1 (a lane wrote into another lane's file), a double start of `ARCH-001`, Flash stuck for 25 min on one UI unit |
@@ -74,13 +74,15 @@ Times before 19:45 are **approximate**; everything else is from logs or commit t
 
 ## 5. Cost, models, time
 
-**Anthropic (console, all on 4 December): 44.77 USD**
+**Anthropic (console, all on 4 December UTC; data as of 7 December): 54.25 USD**
+
+An earlier reading of the console showed 44.77 USD; the difference of 9.48 USD is all on Opus.
 
 | Model | Cost | Share | Main driver |
 |---|---|---|---|
-| Sonnet 5.5 | 23.14 | 52% | orchestrator of every headless run |
-| Fable 5.2 | 15.26 | 34% | council chairman, stopped generate runs, the first unit |
-| Opus 5.5 | 6.35 | 14% | council seat, unwanted fallbacks |
+| Sonnet 5.5 | 23.14 | 43% | orchestrator of every headless run |
+| Opus 5.5 | 15.83 | 29% | council seat, unwanted fallbacks |
+| Fable 5.2 | 15.26 | 28% | council chairman, stopped generate runs, the first unit |
 | Haiku 5.5 | 0.02 | 0% | council seat |
 
 **DeepSeek (usage page):** 4 December 3.76 (Flash 2.29, Pro 1.47), 5 December 1.08 (Flash 0.29, Pro 0.78), total **4.84 USD**; the balance fell by 4.80 USD, which matches. Pro took 46% of the cost.
@@ -205,7 +207,7 @@ This is the biggest gap in the method: **lane tests only test their lane.** The 
 - **Honest labelling:** the simulated recognition is visibly labelled.
 
 **Disadvantages and risks**
-- **Planning dominates** (90% of the cost, 75 min before the first line of code), and within it the **council rounds over the Anthropic models** (Opus and Fable as seats and chairman, two rounds plus three stopped runs) were run more often than the decisions needed. SkillWeave: https://github.com/SkillWeave-AI/skillweave, faigate: https://github.com/fusionAIze/faigate.
+- **Planning dominates** (92% of the cost, 75 min before the first line of code), and within it the **council rounds over the Anthropic models** (Opus and Fable as seats and chairman, two rounds plus three stopped runs) were run more often than the decisions needed. SkillWeave: https://github.com/SkillWeave-AI/skillweave, faigate: https://github.com/fusionAIze/faigate.
 - **Many moving parts** (two gateways, a driver, skills) and therefore many error sources (a port conflict, an environment variable, a double start).
 - **Self-reports of agent runs** have to be checked; the tests only cover lanes.
 - **File-per-lane slicing** forces an architecture decision (many small files) and produces conflicts at shared files.

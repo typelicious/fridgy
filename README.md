@@ -161,12 +161,12 @@ Every unit was test-first: a failing proof, the change, a passing proof (`fridgy
 
 ## Fails
 
-- **Planning took 90% of the money and 75 minutes** before the first line of code (44.77 USD of 49.61 USD in total).
+- **Planning took 92% of the money and 75 minutes** before the first line of code (54.25 USD of 59.09 USD in total).
   Nobody fixed time and budget at the start. A large part went into the **LLM council rounds over the Anthropic
   models** (Opus and Fable as seats and chairman, two full rounds plus three stopped runs, one round invalid because of
   a gateway parameter problem). Council rounds are the most expensive step of the chain and were run more often than
-  the decisions needed. The exact split per step was not measured; Fable (34%) and Opus (14%) together account for
-  48% of the Anthropic cost.
+  the decisions needed. The exact split per step was not measured; Opus (29%) and Fable (28%) together account for
+  57% of the Anthropic cost.
 - **An agent run for a deterministic step.** Deriving the execution sequence from the PRD as an agent task took half
   an hour without a result. The generator script that ships with the SkillWeave package (`regen-sequence.py`)
   produced it in seconds. Deterministic steps belong in scripts, which is what the process intends; we deviated
@@ -196,9 +196,9 @@ Every unit was test-first: a failing proof, the change, a passing proof (`fridgy
 
 | | USD |
 |---|---|
-| Anthropic (planning: discovery, PRD, council, sequence; first work unit) | 44.77 |
+| Anthropic (planning: discovery, PRD, council, sequence; first work unit) | 54.25 |
 | DeepSeek (48 work units, about 58 agent runs, 2,746 requests) | 4.84 |
-| **Total** | **49.61** |
+| **Total** | **59.09** |
 
 Pro accounted for 46% of the DeepSeek cost although it only ran when Flash had failed. A large part of that is repeated
 work. Per-model details and the cost per phase are in the process report.
